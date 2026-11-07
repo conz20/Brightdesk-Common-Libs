@@ -2,7 +2,7 @@
 
 Reusable, language-specific foundations shared by Brightdesk products.
 
-<badge>Bootstrap repository — implementation not yet present</badge>
+> **Status:** Bootstrap repository — implementation not yet present.
 
 ## Purpose
 
