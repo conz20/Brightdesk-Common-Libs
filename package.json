@@ -1,0 +1,17 @@
+{
+  "name": "brightdesk-common-libs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Small language-native reusable libraries and contracts for Brightdesk products.",
+  "engines": { "node": "24.22.2" },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./json-storage": "./src/json-storage.mjs"
+  },
+  "scripts": {
+    "check:node": "node scripts/check-node-version.mjs",
+    "check": "node --check src/json-storage.mjs && node --check src/index.mjs",
+    "test": "node --test"
+  }
+}
