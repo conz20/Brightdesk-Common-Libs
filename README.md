@@ -1,49 +1,42 @@
-# Brightdesk-Common-Libs
+# Brightdesk Common Libraries
 
-Reusable cross-product libraries for the private Brightdesk ecosystem.
+Small, language-native shared libraries and contracts for Brightdesk products.
 
-## Purpose and ownership
+> **Status:** First JavaScript JSON/storage utility implemented with eight passing tests. Four product repositories contain a similar existing pattern, but none has been migrated to consume this package yet. It is private and unpublished.
 
-Owns shared contracts and utilities such as validation, configuration, logging, IPC schemas and language-specific helpers. Libraries must remain independent of product repositories and publish versioned interfaces. Existing languages, including JavaScript, TypeScript and Rust, remain supported where appropriate.
+## Implemented foundation
 
-## Current verified status
+- `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
+- `src/index.mjs` exports the public module surface.
+- `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
+- `docs/CONSUMER_EVIDENCE.md` records the repeated storage/clone pattern observed in Pages, Sheets, Decks and Notes. It separates identified candidates from adopted consumers.
+- `test/json-storage.test.mjs` contains eight contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
+- `.github/workflows/quality.yml` checks the contract using Node.js 24.22.2 and pinned third-party actions.
 
-As of 7 November 2026, this repository has been created and is private. Its root currently contains only this README. No source implementation, package, published release, reusable service or passing test suite has been verified in this repository. The descriptions below are the intended scope, not a claim that these capabilities are already implemented.
+## Commands
 
-## First implementation stage
+~~~sh
+npm ci --no-audit --no-fund
+npm run check:node
+npm run check
+npm test
+~~~
 
-Proposed first deliverables: inventory repeated code, define package boundaries, add contract tests and compatibility policy, then extract only verified duplicates. No shared package implementation has been verified yet.
+## Package boundary
 
-## Ecosystem connections
+Common Libraries owns small reusable primitives and their stable contracts. Product repositories retain their own state models, schema migrations, status messages, UI behavior and persistence decisions. The library must not import product code, Electron globals, Brightdesk-AI, paid services or network APIs.
 
-The customer-facing desktop experience is coordinated by [Brightdesk Office Suite](https://github.com/connormolloy12/Brightdesk-suite). The ten products remain in their own repositories:
+The first helper intentionally requires a storage adapter. This makes it testable with a simple in-memory implementation and usable by browser storage, without coupling the package to a specific product or runtime.
 
-- [Brightdesk Pages](https://github.com/connormolloy12/Brightdesk-Pages)
-- [Brightdesk Sheets](https://github.com/connormolloy12/Brightdesk-Sheets)
-- [Brightdesk Decks](https://github.com/connormolloy12/Brightdesk-Decks)
-- [Brightdesk Notes](https://github.com/connormolloy12/Brightdesk-Notes)
-- [Brightdesk Database](https://github.com/connormolloy12/Brightdesk-Database)
-- [Brightdesk Forms](https://github.com/connormolloy12/Brightdesk-Forms)
-- [Brightdesk Lists](https://github.com/connormolloy12/Brightdesk-Lists)
-- [Brightdesk Planner](https://github.com/connormolloy12/Brightdesk-Planner)
-- [Brightdesk To Do](https://github.com/connormolloy12/Brightdesk-To-Do)
-- [Brightdesk Workspace](https://github.com/connormolloy12/Brightdesk-Workspace)
+## Consumer acceptance
 
-[Brightdesk-AI](https://github.com/connormolloy12/Brightdesk-AI) is the separate private engineering control plane. This repository must not depend on AI being available at runtime. AI-specific models, prompts, agent orchestration and AI tests belong in Brightdesk-AI.
+Pages, Sheets, Decks and Notes were identified as potential consumers because their current source contains repeated JSON clone, local-storage read and save helpers. These observations do not mean those products use this package. No consumer source or installer has been changed. Before adoption, establish an offline-safe distribution path, pin an exact package revision and add passing contract tests in at least two real consumer repositories.
 
-The shared architecture and dependency rules are documented in the [Brightdesk developer ecosystem architecture](https://github.com/connormolloy12/Brightdesk-suite/blob/main/docs/DEVELOPER_ECOSYSTEM_ARCHITECTURE.md).
+## Compatibility policy
 
-## Engineering rules
-
-- Preserve existing implementations and programming languages across the ecosystem; do not standardise by deleting or rewriting language choices.
-- Keep Rust supported where the component requires native/core functionality.
-- Use versioned, documented interfaces. Shared repositories must not depend on product repositories.
-- Add tests before implementing new behaviour and run the repository's full checks before proposing integration.
-- Keep repositories private and use least-privilege access.
-- Review third-party licences before adding code, fonts, icons or other assets.
-- Do not add paid services, metered APIs or paid build infrastructure without separate approval.
-- Do not publish a release or merge integration changes automatically.
-
-## Planned repository
-
-[Brightdesk-Release-Tools](https://github.com/connormolloy12/Brightdesk-Release-Tools) is still awaiting creation. It is not a dependency for this repository's first implementation stage.
+- Node.js tooling targets 24.22.2.
+- Public function names, arguments, return values and error semantics are documented in `docs/JSON_STORAGE_API.md`.
+- Any breaking API change requires a major version increment and migration notes.
+- Add a focused contract test before changing behavior.
+- Preserve JavaScript, TypeScript and Rust where their component boundaries call for them; this package does not attempt to standardize all ecosystem languages.
+- No package is published, bundled or consumed by a customer product by this pull request.
