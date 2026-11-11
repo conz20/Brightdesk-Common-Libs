@@ -28,6 +28,10 @@ Common Libraries owns small reusable primitives and their stable contracts. Prod
 
 The first helper intentionally requires a storage adapter. This makes it testable with a simple in-memory implementation and usable by browser storage, without coupling the package to a specific product or runtime.
 
+## Offline consumer distribution
+
+The browser-compatible classic-script entry is src/browser/json-storage.js. Product repositories may vendor that exact file into their own source tree and pin its upstream Common-Libs commit and Git blob SHA in a local provenance record. The product then loads the checked-in file before its renderer code. This keeps the helper available in offline desktop builds without a package registry, private Git download or runtime network request. See docs/LOCAL_VENDORING.md.
+
 ## Consumer acceptance
 
 Pages, Sheets, Decks and Notes were identified as potential consumers because their current source contains repeated JSON clone, local-storage read and save helpers. These observations do not mean those products use this package. No consumer source or installer has been changed. Before adoption, establish an offline-safe distribution path, pin an exact package revision and add passing contract tests in at least two real consumer repositories.

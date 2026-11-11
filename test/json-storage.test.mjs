@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import {
   cloneJsonValue,
   readJsonValue,
   writeJsonValue
 } from '../src/json-storage.mjs';
+
+const browserSource = readFileSync(new URL('../src/browser/json-storage.js', import.meta.url), 'utf8');
 
 function createStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -73,4 +77,16 @@ test('writeJsonValue stores a serialisable value and returns the storage key', (
 test('writeJsonValue propagates storage failures to the calling product', () => {
   const failingStorage = { setItem() { throw new Error('storage full'); } };
   assert.throws(() => writeJsonValue(failingStorage, 'data', { value: true }), /storage full/);
+});
+
+test('browser entry exposes the same JSON storage API without module or network access', () => {
+  const context = vm.createContext({ document: {} });
+  vm.runInContext(browserSource, context);
+  const api = context.BrightdeskCommonLibs;
+  assert.equal(typeof api.cloneJsonValue, 'function');
+  assert.equal(typeof api.readJsonValue, 'function');
+  assert.equal(typeof api.writeJsonValue, 'function');
+  const storage = createStorage();
+  api.writeJsonValue(storage, 'brightdesk-notes-v1', { title: 'Local note' });
+  assert.equal(api.readJsonValue(storage, 'brightdesk-notes-v1').title, 'Local note');
 });

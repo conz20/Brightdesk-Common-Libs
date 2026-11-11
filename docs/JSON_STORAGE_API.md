@@ -22,18 +22,23 @@ Reads a JSON value from a storage adapter.
 
 Serializes a JSON-compatible value and calls storage.setItem(key, serializedValue). It returns the key and serialized character count. Serialization and storage errors are propagated to the caller.
 
-## Example
+## Browser usage
+
+The browser entry is a classic script at src/browser/json-storage.js. It exposes the same API as window.BrightdeskCommonLibs and does not require a module loader, package registry or network access.
+
+~~~html
+<script src=common-libs/json-storage.js></script>
+<script src=app.js></script>
+~~~
 
 ~~~js
-import { readJsonValue, writeJsonValue } from '@brightdesk/common-libs';
-
+const { readJsonValue, writeJsonValue } = window.BrightdeskCommonLibs;
 const initialState = { documents: [] };
 const documents = readJsonValue(window.localStorage, 'brightdesk-docs-v3', {
   fallbackKeys: ['brightdesk-docs-v2'],
   fallbackValue: initialState,
   validate: value => value !== null && typeof value === 'object' && !Array.isArray(value)
 });
-
 try {
   writeJsonValue(window.localStorage, 'brightdesk-docs-v3', { documents });
 } catch (error) {
@@ -42,4 +47,6 @@ try {
 }
 ~~~
 
-The example illustrates the API only. No product currently imports this package, and the package is not published or included in installers yet.
+For offline product builds, vendor the exact browser entry into the consumer repository and record its upstream commit and Git blob SHA. See docs/LOCAL_VENDORING.md.
+
+The ESM package entry re-exports the same implementation for Node.js tooling and tests. The package remains private and unpublished.
