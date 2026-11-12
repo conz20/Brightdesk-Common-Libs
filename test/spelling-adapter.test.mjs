@@ -126,6 +126,11 @@ test('requires the exact native methods used by the Brightdesk Node-API contract
 test('rejects unpaired UTF-16 surrogates before invoking the native checker', () => {
   let calls = 0;
   const adapter = createNativeSpellingAdapter(fakeChecker(() => { calls += 1; return []; }));
-  assert.throws(() => adapter.checkText('en-AU', 'bad\\uD800word'), /valid Unicode scalar values/i);
+  for (const invalidText of [
+    'bad' + String.fromCharCode(0xd800) + 'word',
+    'bad' + String.fromCharCode(0xdc00) + 'word'
+  ]) {
+    assert.throws(() => adapter.checkText('en-AU', invalidText), /valid Unicode scalar values/i);
+  }
   assert.equal(calls, 0);
 });
