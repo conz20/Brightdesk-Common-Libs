@@ -4,10 +4,10 @@ The first extracted shared primitive is the small JSON serialization and browser
 
 | Consumer | Source location | Verified shared behavior | Adoption status |
 |---|---|---|---|
-| Brightdesk Pages | `src/app.js`, `src/index.html` | Shared JSON clone, versioned local-storage read, local save and app-setup persistence | Integrated on `main`; pinned vendor and consumer test verified |
+| Brightdesk Pages | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Shared JSON clone, versioned local-storage read, local save and app-setup persistence | Integrated on `main`; pinned vendor, provenance record and consumer test verified |
 | Brightdesk Sheets | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; PR #29 merged after full product CI and README checks passed |
 | Brightdesk Decks | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; PR #28 merged after full product CI and README checks passed |
-| Brightdesk Notes | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; pinned vendor and consumer test verified |
+| Brightdesk Notes | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Same shared clone/read/save boundary | Integrated on `main`; pinned vendor, provenance record and consumer test verified |
 
 ## What the products share
 
@@ -17,7 +17,7 @@ Product-specific document models, schemas, migrations, setup behavior, save-stat
 
 ## Offline distribution decision
 
-Each consumer checks in a local copy of `src/browser/json-storage.js`, verifies the exact upstream Git blob SHA in a consumer contract test, and loads the file locally before `app.js`. Sheets and Decks also have an explicit `src/vendor/brightdesk-common-libs/UPSTREAM.json` provenance record on `main`. Pages and Notes already verify the same source blob in their consumer tests; matching provenance records and explicit provenance assertions are proposed in Pages PR #57 and Notes PR #27 and are not counted as merged until those PRs pass review.
+Each consumer checks in a local copy of `src/browser/json-storage.js`, verifies the exact upstream Git blob SHA and the complete provenance record in a consumer contract test, and loads the file locally before `app.js`. All four products now have an explicit `src/vendor/brightdesk-common-libs/UPSTREAM.json` provenance record on `main`. Pages PR #57 and Notes PR #27 are merged; their exact source commit, path, API version and Git blob SHA match the Sheets and Decks records.
 
 The verified upstream source is:
 
