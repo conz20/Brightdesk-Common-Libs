@@ -46,3 +46,11 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 - Add a focused contract test before changing behavior.
 - Preserve JavaScript, TypeScript and Rust where their component boundaries call for them; this package does not attempt to standardize all ecosystem languages.
 - The Common-Libs package itself remains private and unpublished; the browser helper is locally vendored by the six verified consumers.
+
+## Native spelling compatibility adapter
+
+- `src/spelling-adapter.cjs` adapts the Brightdesk Engine Node-API `NativeSpellChecker` to the existing product dictionary-service contract.
+- It converts native UTF-8 byte offsets into JavaScript UTF-16 string indexes, groups repeated misspellings, caps suggestions and preserves the current response fields.
+- `createNativeSpellingFactory` accepts only verified local absolute dictionary file paths and constructs the native checker. The product's existing dictionary service remains responsible for manifest, source, licence, checksum and protected-file validation.
+- The adapter does not load a native binary, access the network, fetch dictionaries, or grant dictionary-release approval. Products must build/package a verified native module and vendor a pinned adapter copy before claiming integration.
+- `test/spelling-adapter.test.mjs` covers Unicode offset conversion, duplicate grouping, input bounds, malformed native spans, truncation, local-path requirements and the native API contract.
