@@ -1,22 +1,38 @@
 # Shared JSON/storage helper evidence
 
-The first candidate for extraction is the small JSON serialization and browser-storage boundary used by four product repositories.
+The first extracted shared primitive is the small JSON serialization and browser-storage boundary repeated in four product repositories. The four consumers below now call the shared API rather than maintaining their own JSON clone/read/write implementation.
 
-| Candidate consumer | Source location | Observed repeated behavior | Adoption status |
+| Consumer | Source location | Verified shared behavior | Adoption status |
 |---|---|---|---|
-| Brightdesk Pages | src/app.js, around lines 45–76 | JSON deep clone; versioned local-storage read; local save; app setup JSON persistence | Identified, not yet migrated |
-| Brightdesk Sheets | src/app.js, around lines 45–76 | Same clone/read/save shape | Identified, not yet migrated |
-| Brightdesk Decks | src/app.js, around lines 45–76 | Same clone/read/save shape | Identified, not yet migrated |
-| Brightdesk Notes | src/app.js, around lines 45–76 | Same clone/read/save shape | Identified, not yet migrated |
+| Brightdesk Pages | `src/app.js`, `src/index.html` | Shared JSON clone, versioned local-storage read, local save and app-setup persistence | Integrated on `main`; pinned vendor and consumer test verified |
+| Brightdesk Sheets | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; PR #29 merged after full product CI and README checks passed |
+| Brightdesk Decks | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; PR #28 merged after full product CI and README checks passed |
+| Brightdesk Notes | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; pinned vendor and consumer test verified |
 
-The product files also contain product-specific document setup and installed-product behavior. Those parts are deliberately excluded from this library. The helper only covers JSON-compatible cloning and a storage adapter's getItem/setItem operations.
+## What the products share
+
+The product files previously repeated JSON-compatible cloning, reading the current document key with a legacy-key fallback, saving documents locally and persisting app setup. These small mechanics now use `cloneJsonValue`, `readJsonValue` and `writeJsonValue` from the shared helper.
+
+Product-specific document models, schemas, migrations, setup behavior, save-status messages, UI and recovery decisions remain owned by each product. The shared library does not import product code.
 
 ## Offline distribution decision
 
-Use a checked-in vendor snapshot of src/browser/json-storage.js in each consuming product. The consumer records the exact upstream Common-Libs commit, source path and Git blob SHA in a local provenance file. The renderer loads the local copy as a classic script before its product shell. This makes the shared implementation available to offline desktop builds without private Git credentials during install, a package registry or any runtime network request.
+Each consumer checks in a local copy of `src/browser/json-storage.js` and verifies it against the upstream Git blob SHA in a consumer contract test. The renderer loads the file locally before `app.js`. Each product records the upstream source revision and blob identity in `src/vendor/brightdesk-common-libs/UPSTREAM.json`.
 
-The vendor snapshot is a copy of Brightdesk-owned source, not a forked implementation. Updates must replace it from a reviewed Common-Libs commit and update the provenance record and consumer contract tests together.
+The verified upstream source is:
 
-## Migration gate
+- Repository: `conz20/Brightdesk-Common-Libs`
+- Commit: `5adecbc4d1e4236a1587bd295addeb706f1aab86`
+- Path: `src/browser/json-storage.js`
+- API version: `0.1`
+- Git blob SHA: `c32eed522d283bcf24aeda25729c79f655b37497`
 
-The browser distribution entry is now provided and tested in Common-Libs. Product adoption still requires a reviewed vendor snapshot, a pinned upstream revision, and passing contract tests in at least two real consumer repositories. These repositories are not considered adopted until their product code actually calls the vendored API.
+This is a checked-in copy of Brightdesk-owned code, not a runtime package download or a forked implementation. Products continue to work offline and require no private Git credentials, package registry or network access to load the helper.
+
+## Data compatibility and protection
+
+The four consumer migrations preserve the existing `brightdesk-docs-v3`, legacy `brightdesk-docs-v2` and `brightdesk-app-setup-v1` storage keys. Reading legacy v2 does not delete or rewrite that key; subsequent saves continue to use v3. Contract tests verify that malformed stored JSON is not silently overwritten.
+
+## Further adoption gate
+
+The first four consumers are now integrated. Any further product must add the exact pinned vendor snapshot, load it locally before renderer code, update its own README, and pass consumer contract tests plus its complete product test suite. A provenance record alone is not adoption: the product's runtime code must call the shared API.
