@@ -92,12 +92,12 @@ function createNativeSpellingAdapter(nativeChecker, options = {}) {
       throw new RangeError(`Spell checking is limited to ${maxTextBytes.toLocaleString('en-US')} UTF-8 bytes at a time.`);
     }
 
+    const offsets = buildUtf8OffsetMap(text);
     const nativeIssues = nativeChecker.checkText(locale, text);
     if (!Array.isArray(nativeIssues)) {
       throw new TypeError('The native spelling engine returned an invalid issue list.');
     }
 
-    const offsets = buildUtf8OffsetMap(text);
     const misspellings = new Map();
     let truncated = false;
 
