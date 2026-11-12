@@ -9,7 +9,7 @@ const evidence = fs.readFileSync(path.join(root, 'docs/CONSUMER_EVIDENCE.md'), '
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 
 test('consumer evidence lists exactly the six products with merged shared-storage integration', () => {
-  const rows = evidence.split(/\\r?\\n/).filter((line) => /^\\| Brightdesk /.test(line));
+  const rows = evidence.split(/\r?\n/).filter((line) => /^\| Brightdesk /.test(line));
   const consumers = rows.map((line) => line.split('|')[1].trim().replace(/^Brightdesk /, ''));
   assert.deepEqual(consumers, ['Pages', 'Sheets', 'Decks', 'Notes', 'Database', 'Forms']);
   assert.match(readme, /used by six Brightdesk products/);
@@ -17,7 +17,7 @@ test('consumer evidence lists exactly the six products with merged shared-storag
 });
 
 test('all six consumers record the same pinned local vendor provenance', () => {
-  const rows = evidence.split(/\\r?\\n/).filter((line) => /^\\| Brightdesk /.test(line));
+  const rows = evidence.split(/\r?\n/).filter((line) => /^\| Brightdesk /.test(line));
   for (const row of rows) {
     assert.ok(row.includes('src/vendor/brightdesk-common-libs/UPSTREAM.json'), row);
   }
