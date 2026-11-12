@@ -17,7 +17,7 @@ Product-specific document models, schemas, migrations, setup behavior, save-stat
 
 ## Offline distribution decision
 
-Each consumer checks in a local copy of `src/browser/json-storage.js` and verifies it against the upstream Git blob SHA in a consumer contract test. The renderer loads the file locally before `app.js`. Each product records the upstream source revision and blob identity in `src/vendor/brightdesk-common-libs/UPSTREAM.json`.
+Each consumer checks in a local copy of `src/browser/json-storage.js`, verifies the exact upstream Git blob SHA in a consumer contract test, and loads the file locally before `app.js`. Sheets and Decks also have an explicit `src/vendor/brightdesk-common-libs/UPSTREAM.json` provenance record on `main`. Pages and Notes already verify the same source blob in their consumer tests; matching provenance records and explicit provenance assertions are proposed in Pages PR #57 and Notes PR #27 and are not counted as merged until those PRs pass review.
 
 The verified upstream source is:
 
