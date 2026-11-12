@@ -1,13 +1,15 @@
 # Shared JSON/storage helper evidence
 
-The first extracted shared primitive is the small JSON serialization and browser-storage boundary repeated in four product repositories. The four consumers below now call the shared API rather than maintaining their own JSON clone/read/write implementation.
+The first extracted shared primitive is the small JSON serialization and browser-storage boundary repeated across six product repositories. The six consumers below now call the shared API rather than maintaining their own JSON clone/read/write implementation.
 
 | Consumer | Source location | Verified shared behavior | Adoption status |
 |---|---|---|---|
-| Brightdesk Pages | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Shared JSON clone, versioned local-storage read, local save and app-setup persistence | Integrated on `main`; pinned vendor, provenance record and consumer test verified |
-| Brightdesk Sheets | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; PR #29 merged after full product CI and README checks passed |
-| Brightdesk Decks | `src/app.js`, `src/index.html` | Same shared clone/read/save boundary | Integrated on `main`; PR #28 merged after full product CI and README checks passed |
-| Brightdesk Notes | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Same shared clone/read/save boundary | Integrated on `main`; pinned vendor, provenance record and consumer test verified |
+| Brightdesk Pages | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Shared JSON clone, versioned local-storage read, local save and app-setup persistence | Integrated on `main`; pinned vendor, provenance record and consumer tests verified |
+| Brightdesk Sheets | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Same shared clone/read/save boundary | Integrated on `main`; PR #29 merged after full product CI and README checks passed |
+| Brightdesk Decks | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Same shared clone/read/save boundary | Integrated on `main`; PR #28 merged after full product CI and README checks passed |
+| Brightdesk Notes | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Same shared clone/read/save boundary | Integrated on `main`; PR #27 merged after full product CI and README checks passed |
+| Brightdesk Database | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Same shared clone/read/save boundary | Integrated on `main`; PR #28 merged after full product CI, licence, release-preflight, audit and README checks passed |
+| Brightdesk Forms | `src/app.js`, `src/index.html`, `src/vendor/brightdesk-common-libs/UPSTREAM.json` | Same shared clone/read/save boundary | Integrated on `main`; PR #28 merged after full product CI, licence, release-preflight, audit and README checks passed |
 
 ## What the products share
 
@@ -17,7 +19,7 @@ Product-specific document models, schemas, migrations, setup behavior, save-stat
 
 ## Offline distribution decision
 
-Each consumer checks in a local copy of `src/browser/json-storage.js`, verifies the exact upstream Git blob SHA and the complete provenance record in a consumer contract test, and loads the file locally before `app.js`. All four products now have an explicit `src/vendor/brightdesk-common-libs/UPSTREAM.json` provenance record on `main`. Pages PR #57 and Notes PR #27 are merged; their exact source commit, path, API version and Git blob SHA match the Sheets and Decks records.
+Each consumer checks in a local copy of `src/browser/json-storage.js`, verifies the exact upstream Git blob SHA and the complete provenance record in a consumer contract test, and loads the file locally before `app.js`. All six products now have an explicit `src/vendor/brightdesk-common-libs/UPSTREAM.json` provenance record on `main`.
 
 The verified upstream source is:
 
@@ -31,8 +33,8 @@ This is a checked-in copy of Brightdesk-owned code, not a runtime package downlo
 
 ## Data compatibility and protection
 
-The four consumer migrations preserve the existing `brightdesk-docs-v3`, legacy `brightdesk-docs-v2` and `brightdesk-app-setup-v1` storage keys. Reading legacy v2 does not delete or rewrite that key; subsequent saves continue to use v3. Contract tests verify that malformed stored JSON is not silently overwritten.
+The six consumer migrations preserve the existing `brightdesk-docs-v3`, legacy `brightdesk-docs-v2` and `brightdesk-app-setup-v1` storage keys. Reading legacy v2 does not delete or rewrite that key; subsequent saves continue to use v3. Contract tests verify that malformed stored JSON is not silently overwritten.
 
 ## Further adoption gate
 
-The first four consumers are now integrated. Any further product must add the exact pinned vendor snapshot, load it locally before renderer code, update its own README, and pass consumer contract tests plus its complete product test suite. A provenance record alone is not adoption: the product's runtime code must call the shared API.
+The first six consumers are now integrated. Any further product must add the exact pinned vendor snapshot, load it locally before renderer code, update its own README, and pass consumer contract tests plus its complete product test suite. A provenance record alone is not adoption: the product's runtime code must call the shared API.
