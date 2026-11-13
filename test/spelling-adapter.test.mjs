@@ -134,3 +134,25 @@ test('rejects unpaired UTF-16 surrogates before invoking the native checker', ()
   }
   assert.equal(calls, 0);
 });
+
+
+test('native spelling factory rejects absolute paths with the wrong dictionary extensions', () => {
+  class NativeSpellChecker {}
+  const factory = createNativeSpellingFactory({ NativeSpellChecker });
+  for (const dictionary of [
+    {
+      aff: 'affix text',
+      dic: 'dictionary text',
+      affPath: '/local/dictionaries/en-AU/dictionary.txt',
+      dicPath: '/local/dictionaries/en-AU/dictionary.dic'
+    },
+    {
+      aff: 'affix text',
+      dic: 'dictionary text',
+      affPath: '/local/dictionaries/en-AU/dictionary.aff',
+      dicPath: '/local/dictionaries/en-AU/dictionary.txt'
+    }
+  ]) {
+    assert.throws(() => factory(dictionary), /local \.aff and \.dic file paths/i);
+  }
+});
