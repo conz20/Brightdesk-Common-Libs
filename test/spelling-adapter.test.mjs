@@ -116,7 +116,7 @@ test('native spelling factory constructs the checker with protected local paths'
 test('native spelling factory rejects missing or non-local dictionary paths', () => {
   class NativeSpellChecker {}
   const factory = createNativeSpellingFactory({ NativeSpellChecker });
-  assert.throws(() => factory({ aff: 'x', dic: 'y' }), /local affix and dictionary file paths/i);
+  assert.throws(() => factory({ aff: 'x', dic: 'y' }), /local \.aff and \.dic file paths/i);
 });
 
 test('requires the exact native methods used by the Brightdesk Node-API contract', () => {
