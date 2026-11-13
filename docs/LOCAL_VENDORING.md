@@ -31,3 +31,17 @@ Select a new reviewed Common-Libs commit, replace the snapshot byte-for-byte, up
 ## Adoption evidence
 
 A product counts as a consumer only after its runtime code calls the vendored API and CI verifies the pinned file, its provenance and the product behavior. A provenance record without runtime use is not adoption.
+
+## Vendoring the native spelling compatibility adapter
+
+When a product is ready to integrate the shared Engine's native spelling checker:
+
+1. Select a reviewed Common-Libs commit and copy `src/spelling-adapter.cjs` byte-for-byte into the product at `src/common-libs/spelling-adapter.cjs`.
+2. Record the source repository, exact 40-character commit, source path, adapter API version and Git blob SHA in that product's `src/common-libs/UPSTREAM.json`.
+3. Require the checked-in file from the product's Electron main process. Do not add a runtime package-registry or GitHub dependency.
+4. Build and package the Brightdesk Engine Node-API module separately from its reviewed source. The adapter does not include the native binary.
+5. Pass only the existing dictionary service's verified local `affPath` and `dicPath` to `createNativeSpellingFactory`.
+6. Keep the existing manifest, source, licence, integrity, file-protection, offline-availability and official Brightdesk update checks in place.
+7. Add a product integration test that compares the public response shape and UTF-16 selection offsets, and run the complete product suite on each qualified platform.
+
+A vendored adapter alone is not proof of a product integration or a supported language. Do not record a product as migrated until its native addon is packaged, the adapter is used at runtime, the exact vendor commit/blob is checked, and product/platform tests pass.
