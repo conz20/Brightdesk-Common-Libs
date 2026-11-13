@@ -163,13 +163,17 @@ function createNativeSpellingFactory(nativeModule, options = {}) {
   }
 
   return dictionary => {
+    const affPath = dictionary?.affPath;
+    const dicPath = dictionary?.dicPath;
     if (!dictionary || typeof dictionary !== 'object' ||
-        typeof dictionary.affPath !== 'string' || !path.isAbsolute(dictionary.affPath) ||
-        typeof dictionary.dicPath !== 'string' || !path.isAbsolute(dictionary.dicPath)) {
-      throw new TypeError('The dictionary service must provide local affix and dictionary file paths.');
+        typeof affPath !== 'string' || !path.isAbsolute(affPath) ||
+        path.extname(affPath).toLowerCase() !== '.aff' ||
+        typeof dicPath !== 'string' || !path.isAbsolute(dicPath) ||
+        path.extname(dicPath).toLowerCase() !== '.dic') {
+      throw new TypeError('The dictionary service must provide local .aff and .dic file paths.');
     }
 
-    const checker = new nativeModule.NativeSpellChecker(dictionary.affPath, dictionary.dicPath);
+    const checker = new nativeModule.NativeSpellChecker(affPath, dicPath);
     return createNativeSpellingAdapter(checker, options);
   };
 }
