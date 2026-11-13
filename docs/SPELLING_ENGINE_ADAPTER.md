@@ -43,6 +43,7 @@ Defaults deliberately match the native engine contract:
 - Maximum text: 200,000 UTF-8 bytes per check.
 - Maximum unique misspellings: 200.
 - Maximum suggestions per misspelling: 5.
+- Document language must be an exact canonical BCP 47 language tag (for example, `en-AU`). Non-canonical casing, underscore separators and surrounding whitespace are rejected before the native checker is called.
 
 The adapter rejects invalid Unicode surrogate sequences, out-of-range or non-character-boundary native offsets, spans that do not match the reported word, malformed native issue objects and non-local dictionary paths. Errors are surfaced to the calling product; the adapter does not silently adjust a bad span.
 

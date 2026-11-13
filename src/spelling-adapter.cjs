@@ -14,6 +14,24 @@ function positiveInteger(value, fallback, name) {
   return selected;
 }
 
+function canonicalLocale(value) {
+  const error = 'A canonical BCP 47 language tag is required.';
+  if (typeof value !== 'string' || value.length === 0 || value.trim() !== value) {
+    throw new TypeError(error);
+  }
+
+  let canonical;
+  try {
+    const tags = Intl.getCanonicalLocales(value);
+    if (tags.length !== 1) throw new RangeError(error);
+    canonical = tags[0];
+  } catch {
+    throw new TypeError(error);
+  }
+  if (canonical !== value) throw new TypeError(error);
+  return canonical;
+}
+
 function buildUtf8OffsetMap(text) {
   const offsets = new Map([[0, 0]]);
   let byteOffset = 0;
@@ -80,9 +98,7 @@ function createNativeSpellingAdapter(nativeChecker, options = {}) {
   const maxSuggestions = positiveInteger(options.maxSuggestions, DEFAULT_MAX_SUGGESTIONS, 'maxSuggestions');
 
   function checkText(locale, text) {
-    if (typeof locale !== 'string' || !locale.trim()) {
-      throw new TypeError('A document language is required.');
-    }
+    const documentLocale = canonicalLocale(locale);
     if (typeof text !== 'string') {
       throw new TypeError('Text to check must be a string.');
     }
@@ -93,7 +109,7 @@ function createNativeSpellingAdapter(nativeChecker, options = {}) {
     }
 
     const offsets = buildUtf8OffsetMap(text);
-    const nativeIssues = nativeChecker.checkText(locale, text);
+    const nativeIssues = nativeChecker.checkText(documentLocale, text);
     if (!Array.isArray(nativeIssues)) {
       throw new TypeError('The native spelling engine returned an invalid issue list.');
     }
@@ -103,7 +119,7 @@ function createNativeSpellingAdapter(nativeChecker, options = {}) {
 
     for (const rawIssue of nativeIssues) {
       const issue = validateNativeIssue(rawIssue, offsets, text);
-      const key = issue.word.toLocaleLowerCase(locale);
+      const key = issue.word.toLocaleLowerCase(documentLocale);
       const existing = misspellings.get(key);
       if (existing) {
         existing.occurrences += 1;
@@ -124,7 +140,7 @@ function createNativeSpellingAdapter(nativeChecker, options = {}) {
     }
 
     return {
-      locale,
+      locale: documentLocale,
       checkedCharacters: text.length,
       misspellingCount: misspellings.size,
       truncated,
