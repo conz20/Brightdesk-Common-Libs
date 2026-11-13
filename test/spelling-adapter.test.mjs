@@ -156,3 +156,33 @@ test('native spelling factory rejects absolute paths with the wrong dictionary e
     assert.throws(() => factory(dictionary), /local \.aff and \.dic file paths/i);
   }
 });
+
+
+test('rejects non-canonical BCP 47 locale tags before invoking the native checker', () => {
+  let calls = 0;
+  const adapter = createNativeSpellingAdapter(fakeChecker(() => {
+    calls += 1;
+    return [];
+  }));
+
+  for (const locale of ['en_AU', 'en-au', ' en-AU', 'en-AU ']) {
+    assert.throws(
+      () => adapter.checkText(locale, 'Brightdesk'),
+      /canonical BCP 47 language tag/i,
+      locale
+    );
+  }
+  assert.equal(calls, 0);
+});
+
+test('passes an exact canonical BCP 47 locale to the native checker', () => {
+  let receivedLocale;
+  const adapter = createNativeSpellingAdapter(fakeChecker(locale => {
+    receivedLocale = locale;
+    return [];
+  }));
+
+  const result = adapter.checkText('en-AU', 'Brightdesk');
+  assert.equal(receivedLocale, 'en-AU');
+  assert.equal(result.locale, 'en-AU');
+});
