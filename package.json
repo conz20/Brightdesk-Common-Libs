@@ -1,17 +1,31 @@
 {
-  "name": "brightdesk-common-libs",
+  "name": "@conz20/brightdesk-common-libs",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "Small language-native reusable libraries and contracts for Brightdesk products.",
-  "engines": { "node": "24.22.2" },
+  "description": "Small, language-native reusable libraries and contracts for Brightdesk products.",
+  "engines": {
+    "node": "24.22.2"
+  },
   "exports": {
     ".": "./src/index.mjs",
     "./json-storage": "./src/json-storage.mjs"
   },
+  "files": [
+    "src",
+    "README.md",
+    "docs/JSON_STORAGE_API.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/conz20/Brightdesk-Common-Libs.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
     "check": "node --check src/json-storage.mjs && node --check src/index.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "verify": "npm run check:node && npm run check && npm test"
   }
 }
