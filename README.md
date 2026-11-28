@@ -46,3 +46,8 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 - Add a focused contract test before changing behavior.
 - Preserve JavaScript, TypeScript and Rust where their component boundaries call for them; this package does not attempt to standardize all ecosystem languages.
 - The Common-Libs package itself remains private and unpublished; the browser helper is locally vendored by the nine verified consumers.
+
+
+## CI
+
+The shared library quality workflow runs on GitHub-hosted Ubuntu with Node.js 24.22.2. It checks runtime requirements, JavaScript syntax and shared library contract tests. It does not require a self-hosted runner or personal computer.
