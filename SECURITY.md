@@ -1,26 +1,40 @@
-# Bright Desk Security Policy
+# Brightdesk Security Policy
+
+**Repository:** Brightdesk-Common-Libs  
+**Owner model:** Owner-controlled; repository access requires explicit approval for this repository and task.
+
+## Supported versions
+
+The Brightdesk 0.1.0 release is in preparation. Security fixes are assessed against the default `main` branch and the exact affected commit. Each shared library release must be traceable to its source revision and locked dependency set.
 
 ## Reporting a vulnerability
 
-- **Public repositories:** Use the repository's **Security → Report a vulnerability** option only when GitHub private vulnerability reporting is enabled.
-- If that private reporting option is unavailable, do not publish exploit details in a public issue, pull request, discussion, or commit. Request a private reporting route without including technical details.
-- **Private repositories:** Keep reports within the repository's existing owner-approved private channel. Do not copy source code, credentials, customer content, or private build output to an external service.
-- Use a minimal synthetic example. Never attach real customer files, personal information, authentication tokens, passwords, signing keys, recovery codes, private logs, recordings, transcripts, or other sensitive data.
+Do not publish vulnerability details, exploit steps, credentials, private data or unreleased security information in public issues, pull requests, discussions or commits.
 
-## Scope
+- **Public repositories:** Use GitHub's **Security → Report a vulnerability** option only when it is visible and enabled. A `SECURITY.md` file alone does not enable private vulnerability reporting.
+- **If private reporting is unavailable:** Request a private reporting route without technical details, exploit code, secrets or sensitive material.
+- **Private repositories:** Use an owner-approved private channel. Do not copy private source or build output to an unapproved external service.
 
-This policy covers source code, dependencies, build and release workflows, installers, update/download paths, local data handling, and repository configuration.
+No bug bounty or fixed response-time commitment is offered. Use synthetic examples and never attach personal information, tokens, signing keys or recovery codes.
 
-Bright Desk software is intended to remain local-first. Security changes must not silently introduce telemetry, advertising, cloud synchronisation, remote AI processing, or customer-content uploads.
+## Scope and dependency safety
+
+This policy covers shared libraries, reusable modules, package exports, data parsers, file handling, authentication/permission helpers, dependencies, build workflows and distributed packages.
+
+Validate untrusted input, file paths, archive contents, serialization boundaries and error handling. Review transitive dependencies and preserve upstream licences and notices. Do not introduce telemetry, advertising, cloud synchronisation, remote AI processing or customer-content uploads into customer-facing Brightdesk products.
 
 ## Response and handling
 
-- Treat reports as confidential and share details only with people explicitly approved by Bright Desk.
-- Preserve the minimum non-sensitive evidence needed to investigate and reproduce the issue.
-- Revoke or rotate any credential that may have been exposed.
-- Record the affected component, fix, and verification without retaining unnecessary sensitive material.
-- Do not claim that a vulnerability-reporting feature is enabled unless its GitHub setting has been checked.
+- Treat reports as confidential and share details only with people explicitly approved by the project owner.
+- Preserve the minimum non-sensitive evidence needed to reproduce the issue.
+- Revoke or rotate exposed credentials; removing them from a later commit is not sufficient.
+- Record the affected library/API, dependency version, fix commit and verification.
+- Coordinate public disclosure only after the issue and fix have been assessed.
 
 ## Repository access
 
-A report, issue, pull request, fork, or contribution does not grant repository access. Collaboration permissions remain repository-specific and require explicit Bright Desk owner approval.
+A report, issue, pull request, fork or contribution does not grant repository access. CODEOWNERS requests review but does not enforce it unless a matching branch rule requires code-owner approval.
+
+## Release security
+
+Shared packages must be traceable to a reviewed source commit and dependency set. Retain required third-party notices and generate an SBOM for official product releases that include these libraries. Keep signing keys outside Git.
