@@ -7,11 +7,14 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 ## Implemented foundation
 
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
-- `src/index.mjs` exports the public module surface.
+- `src/index.mjs` exports the public module surface, including the native spelling compatibility adapter.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
 - `test/json-storage.test.mjs` contains eight contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
-- `.github/workflows/quality.yml` checks the contract using Node.js 24.22.2 and pinned third-party actions.
+- `src/spelling-adapter.cjs` adapts the Brightdesk Engine Node-API checker to the existing product dictionary-service contract.
+- `docs/SPELLING_ENGINE_ADAPTER.md` documents UTF-8-to-UTF-16 offset conversion, bounds, validation and runtime boundaries.
+- `test/spelling-adapter.test.mjs` covers Unicode offsets, duplicate grouping, input limits, invalid spans, truncation, local dictionary paths and required file extensions.
+- `.github/workflows/quality.yml` checks the contracts using Node.js 24.22.2 and pinned third-party actions.
 
 ## Commands
 
@@ -46,3 +49,15 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 - Add a focused contract test before changing behavior.
 - Preserve JavaScript, TypeScript and Rust where their component boundaries call for them; this package does not attempt to standardize all ecosystem languages.
 - The Common-Libs package itself remains private and unpublished; the browser helper is locally vendored by the nine verified consumers.
+
+## Native spelling compatibility adapter
+
+The native spelling adapter is a shared compatibility layer for the Rust-based Brightdesk Engine. It converts native UTF-8 byte offsets into JavaScript UTF-16 indexes and preserves the established product dictionary-service response shape.
+
+- The adapter is source-level compatibility code; it does not package or load native binaries itself.
+- It accepts only absolute local `.aff` and `.dic` dictionary paths supplied by the existing product dictionary service.
+- The product's current dictionary manifest, source, licence, checksum, file protection and official Brightdesk-only update checks remain in force.
+- It does not download dictionaries, use a package registry at runtime, or send document text over a network.
+- No product is considered migrated until it vendors a pinned adapter revision, packages the reviewed native addon, uses the adapter at runtime and passes its own Unicode, product and platform tests.
+
+See `docs/SPELLING_ENGINE_ADAPTER.md` and `docs/LOCAL_VENDORING.md` before integrating it into a product.
