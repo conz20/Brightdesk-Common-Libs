@@ -18,7 +18,7 @@ jobs:
   quality:
     name: Verify shared library contracts
     if: github.actor == github.repository_owner && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out Brightdesk Common Libraries
