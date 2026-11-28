@@ -17,7 +17,8 @@ concurrency:
 jobs:
   quality:
     name: Verify shared library contracts
-    runs-on: ubuntu-slim
+    if: github.event_name != 'pull_request' || (github.actor == github.repository_owner && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 10
     steps:
       - name: Check out Brightdesk Common Libraries
