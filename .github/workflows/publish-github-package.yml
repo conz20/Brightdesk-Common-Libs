@@ -16,17 +16,17 @@ jobs:
   publish:
     name: Verify and publish npm package
     if: github.actor == github.repository_owner && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-slim
     timeout-minutes: 15
     steps:
       - name: Check out the released source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
         with:
           ref: ${{ github.event.release.tag_name }}
-      - name: Set up Node.js 24.22.2 and GitHub npm registry
+      - name: Set up Node.js 24.22.3 and GitHub npm registry
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
         with:
-          node-version: 24.22.2
+          node-version: 24.22.3
           registry-url: https://npm.pkg.github.com
           scope: '@conz20'
           package-manager-cache: false

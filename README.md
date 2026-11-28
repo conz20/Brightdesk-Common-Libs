@@ -2,7 +2,7 @@
 
 Small, language-native shared libraries and contracts for Brightdesk products.
 
-> **Status:** The first JavaScript JSON/storage utility is implemented with eight passing tests. Its browser-compatible entry is used by Brightdesk products through pinned, checked-in local copies. This repository remains private. A separate GitHub Packages npm distribution is prepared for an explicitly published GitHub Release; no package is published by ordinary pushes or pull requests.
+> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is used by nine Brightdesk products through pinned, checked-in local copies. The remaining product (Lists) is not yet claimed and will not be counted until its own local integration and product checks pass. This repository remains private. A separate GitHub Packages npm distribution is prepared for an explicitly published GitHub Release; no package is published by ordinary pushes or pull requests.
 
 ## Implemented foundation
 
@@ -11,7 +11,7 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption and local vendor evidence.
 - `test/json-storage.test.mjs` contains the shared storage contract tests.
-- `.github/workflows/quality.yml` checks the contract using Node.js 24.22.2 and pinned third-party actions.
+- `.github/workflows/quality.yml` checks the contract using Node.js 24.22.3 and pinned third-party actions.
 - `.github/workflows/publish-github-package.yml` validates and publishes the scoped npm package to GitHub Packages only when a GitHub Release is explicitly published.
 
 ## Commands
@@ -49,7 +49,7 @@ The GitHub Packages distribution is an additional developer/CI delivery route. I
 
 ## Compatibility policy
 
-- Node.js tooling targets 24.22.2.
+- Node.js tooling targets 24.22.3.
 - Public function names, arguments, return values and error semantics are documented in `docs/JSON_STORAGE_API.md`.
 - Any breaking API change requires a major version increment and migration notes.
 - Add a focused contract test before changing behavior.
