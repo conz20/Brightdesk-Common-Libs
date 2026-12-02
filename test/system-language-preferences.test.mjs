@@ -4,7 +4,7 @@ import {
   detectPreferredSystemLanguages,
   normalizeLanguageIdentifier,
   selectPreferredLanguage,
-} from '../src/system-language-preferences.mjs';
+} from '../src/index.mjs';
 
 test('normalizes POSIX locale codesets and underscores', () => {
   assert.equal(normalizeLanguageIdentifier('en_AU.UTF-8'), 'en-AU');
