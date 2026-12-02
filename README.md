@@ -11,7 +11,7 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
 - `test/json-storage.test.mjs` contains eight contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
-- `.github/workflows/quality.yml` checks the contract using Node.js 26.14.0 and pinned third-party actions.
+- `.github/workflows/quality.yml` checks the contract using Node.js 26.13.1 and pinned third-party actions.
 
 ## Commands
 
@@ -40,7 +40,7 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 
 ## Compatibility policy
 
-- Node.js tooling targets 26.14.0.
+- Node.js tooling targets 26.13.1.
 - Public function names, arguments, return values and error semantics are documented in `docs/JSON_STORAGE_API.md`.
 - Any breaking API change requires a major version increment and migration notes.
 - Add a focused contract test before changing behavior.
@@ -50,4 +50,4 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 
 ## Development toolchain
 
-Brightdesk Common Libraries uses Node.js **26.14.0 LTS** for local development and automated contract checks. Its version is pinned in the package manifest, lockfile, runtime checker and GitHub-hosted quality workflow.
+Brightdesk Common Libraries uses Node.js **26.13.1 LTS** for local development and automated contract checks. Its version is pinned in the package manifest, lockfile, runtime checker and GitHub-hosted quality workflow.
