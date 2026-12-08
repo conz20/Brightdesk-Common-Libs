@@ -156,6 +156,9 @@ export function validateEmailDraft(draft, options = {}) {
   const warnings = [];
   if (!isRecord(draft)) return { valid: false, errors: ['Draft must be an object.'], warnings, draft: null };
   if (containsCredentialField(draft)) errors.push('Draft must not contain credentials or authentication tokens.');
+  const allowedDraftKeys = new Set(['contractVersion', 'senderId', 'recipients', 'subject', 'body', 'attachments']);
+  if (Object.keys(draft).some(key => !allowedDraftKeys.has(key))) errors.push('Draft contains unsupported fields.');
+  if (draft.contractVersion !== undefined && draft.contractVersion !== EMAIL_CONTRACT_VERSION) errors.push('Draft contract version is unsupported.');
   if (typeof draft.senderId !== 'string' || !draft.senderId.trim() || draft.senderId.length > 128) {
     errors.push('A connected sender identity is required.');
   }
@@ -208,6 +211,9 @@ export function validateEmailBatch(input, options = {}) {
   if (!isRecord(input) || !Array.isArray(input.drafts)) {
     return { valid: false, errors: ['Batch must contain a drafts list.'], messages: [] };
   }
+  if (containsCredentialField(input) || Object.keys(input).some(key => !['drafts', 'explicitConfirmation'].includes(key))) {
+    errors.push('Batch contains credentials or unsupported fields.');
+  }
   if (input.explicitConfirmation !== true) errors.push('Explicit user confirmation is required before sending a batch.');
   if (input.drafts.length === 0 || input.drafts.length > maxMessages) {
     errors.push(`Batch size must be between 1 and ${maxMessages} messages.`);
@@ -230,10 +236,8 @@ export function normalizeEmailDeliveryOutcome(input) {
     ? input.providerMessageId : null;
   const errorCode = typeof input.errorCode === 'string' && /^[A-Za-z0-9_.-]{1,128}$/.test(input.errorCode)
     ? input.errorCode : null;
-  return {
-    status: input.status,
-    providerMessageId,
-    errorCode,
-    deliveryClaim: 'provider-accepted-not-inbox-confirmed'
-  };
+  const deliveryClaim = input.status === 'accepted'
+    ? 'provider-accepted-not-inbox-confirmed'
+    : input.status === 'rejected' ? 'provider-rejected' : 'submission-outcome-unknown';
+  return { status: input.status, providerMessageId, errorCode, deliveryClaim };
 }
