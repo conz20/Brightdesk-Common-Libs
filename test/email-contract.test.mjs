@@ -10,7 +10,8 @@ import {
   serializeEmailDraft,
   validateSendConfirmation,
   validateBatchRequest,
-  normalizeDeliveryResult
+  normalizeDeliveryResult,
+  canTransitionEmailDeliveryState
 } from '../src/email-contract.mjs';
 
 function makeCapabilities(overrides = {}) {
@@ -319,4 +320,16 @@ test('provider message identifiers with control characters are not returned', ()
   });
   assert.equal(result.status, 'accepted');
   assert.equal(Object.hasOwn(result, 'providerMessageId'), false);
+});
+
+test('delivery lifecycle prevents sending before preview and explicit confirmation', () => {
+  const canTransition = (from, to) => canTransitionEmailDeliveryState(from, to);
+  assert.equal(canTransition('draft', 'previewed'), true);
+  assert.equal(canTransition('previewed', 'awaiting-confirmation'), true);
+  assert.equal(canTransition('awaiting-confirmation', 'submitted'), true);
+  assert.equal(canTransition('draft', 'submitted'), false);
+  assert.equal(canTransition('accepted', 'submitted'), false);
+  assert.equal(canTransition('awaiting-confirmation', 'cancelled'), true);
+  assert.equal(canTransition('unknown', 'accepted'), true);
+  assert.equal(canTransition('unknown', 'submitted'), false);
 });
