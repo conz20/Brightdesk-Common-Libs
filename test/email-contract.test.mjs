@@ -150,6 +150,29 @@ test('batch validation rejects credential-bearing batch metadata', () => {
   }).valid, false);
 });
 
+test('rejects API keys and private credentials from serialised draft and batch metadata', () => {
+  const draft = {
+    senderId: 'sender-1',
+    recipients: { to: [{ email: 'alex@example.com' }], cc: [], bcc: [] },
+    subject: 'Hello',
+    body: { format: 'text', content: 'Hello there' },
+    attachments: []
+  };
+  assert.equal(validateEmailDraft({ ...draft, apiKey: 'secret-value' }).valid, false);
+  assert.equal(validateEmailDraft({ ...draft, privateKey: 'secret-value' }).valid, false);
+  assert.equal(validateEmailBatch({
+    drafts: [draft], explicitConfirmation: true, providerCredential: 'secret-value'
+  }).valid, false);
+});
+
+test('does not preserve control characters in provider message identifiers', () => {
+  const result = normalizeEmailDeliveryOutcome({
+    status: 'accepted',
+    providerMessageId: 'provider-123\\r\\nInjected: value'
+  });
+  assert.equal(result.providerMessageId, null);
+});
+
 test('delivery outcome claims match accepted, rejected and unknown provider states', () => {
   assert.equal(normalizeEmailDeliveryOutcome({ status: 'accepted' }).deliveryClaim,
     'provider-accepted-not-inbox-confirmed');
