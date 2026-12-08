@@ -263,3 +263,22 @@ test('provider acceptance is never normalised into a claim of inbox delivery', (
   assert.equal(normalizeDeliveryResult({ status: 'delivered', providerMessageId: 'msg-2' }).status, 'unknown');
   assert.equal(normalizeDeliveryResult({ status: 'anything-else' }).status, 'unknown');
 });
+
+test('API key and private key fields are classified as forbidden credential material', () => {
+  const sender = normalizeSenderIdentity({
+    id: 'sender-1',
+    providerId: 'gmail',
+    emailAddress: 'writer@gmail.com',
+    connectionState: 'connected',
+    apiKey: 'never-store-this'
+  });
+  assert.equal(sender.valid, false);
+  assert.ok(sender.errors.some(error => error.code === 'EMAIL_FORBIDDEN_FIELD'));
+
+  const draft = validateEmailDraft({
+    ...makeDraft(),
+    providerOptions: { privateKey: 'never-store-this-either' }
+  }, makeCapabilities());
+  assert.equal(draft.valid, false);
+  assert.ok(draft.errors.some(error => error.code === 'EMAIL_FORBIDDEN_FIELD'));
+});
