@@ -42,7 +42,7 @@ function containsCredentialField(value, seen = new Set()) {
   if (seen.has(value)) return true;
   seen.add(value);
   for (const [key, item] of Object.entries(value)) {
-    if (/(access.?token|refresh.?token|password|client.?secret|authorization|smtp.?credential)/i.test(key)) return true;
+    if (/(access.?token|refresh.?token|password|client.?secret|authorization|smtp.?credential|api.?key|private.?key|provider.?credential|bearer|secret)/i.test(key)) return true;
     if (containsCredentialField(item, seen)) return true;
   }
   seen.delete(value);
@@ -232,7 +232,7 @@ export function canTransitionEmailDeliveryState(from, to) {
 
 export function normalizeEmailDeliveryOutcome(input) {
   if (!isRecord(input) || !['accepted', 'rejected', 'unknown'].includes(input.status)) return null;
-  const providerMessageId = typeof input.providerMessageId === 'string' && input.providerMessageId.length <= 256
+  const providerMessageId = typeof input.providerMessageId === 'string' && input.providerMessageId.length <= 256 && !hasControlCharacters(input.providerMessageId)
     ? input.providerMessageId : null;
   const errorCode = typeof input.errorCode === 'string' && /^[A-Za-z0-9_.-]{1,128}$/.test(input.errorCode)
     ? input.errorCode : null;
