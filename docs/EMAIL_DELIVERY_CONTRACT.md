@@ -23,6 +23,7 @@ The module must be consumed by a trusted local process. Do not add it to the bro
 | `serializeEmailDraft(draft, capabilities)` | Serialises only the allow-listed versioned draft fields. Rejects credential, path, byte-buffer and unknown fields. |
 | `validateSendConfirmation(draft, confirmation, capabilities)` | Checks that the explicit confirmation matches the draft ID, sender and recipient/attachment counts. |
 | `validateBatchRequest(request, capabilities)` | Checks bounded messages, one consistent sender, unique draft IDs and a matching explicit batch confirmation. |
+| `canTransitionEmailDeliveryState(from, to)` | Enforces the allowed draft → preview → confirmation → submission → outcome lifecycle; ambiguous results cannot silently return to submission. |
 | `normalizeDeliveryResult(result)` | Returns only a safe delivery outcome and provider reference. Unknown results remain unknown. |
 
 ## Provider capability declaration
@@ -51,7 +52,7 @@ The UI must preview the selected sender, recipients, subject, message and attach
 
 Batch sending must have a bounded recipient/message count, explicit sender and recipient preview, provider-aware throttling, per-message outcomes, and a working pause/cancel path. Do not retry ambiguous submissions automatically.
 
-The result states distinguish accepted, rejected, unknown, cancelled and partial outcomes. **Accepted means the provider accepted the submission request; it does not prove delivery to the recipient's inbox.** If the provider result cannot be established, report unknown.
+The message lifecycle is explicit: draft → previewed → awaiting-confirmation → submitted → accepted, rejected or unknown. A user may cancel before submission. Partial is a batch-level terminal outcome. An ambiguous unknown result may be reconciled to accepted or rejected, but must not be silently re-submitted because that can create duplicate email. **Accepted means the provider accepted the submission request; it does not prove delivery to the recipient's inbox.** If the provider result cannot be established, report unknown.
 
 ## Security responsibilities that remain outside this module
 
