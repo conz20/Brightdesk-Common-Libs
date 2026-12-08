@@ -34,7 +34,7 @@ export const EMAIL_CONTRACT_LIMITS = Object.freeze({
 const AUTH_METHODS = new Set(EMAIL_AUTH_METHODS);
 const DELIVERY_RESULTS = new Set(['accepted', 'rejected', 'unknown', 'cancelled', 'partial']);
 const CONNECTION_STATES = new Set(['connected', 'disconnected', 'needs-reconnect']);
-const FORBIDDEN_FIELD = /token|password|secret|credential|authorization|file.?path|absolute.?path|attachment.?bytes|content.?bytes|raw.?bytes|data.?url/i;
+const FORBIDDEN_FIELD = /token|password|secret|credential|authorization|api.?key|private.?key|file.?path|absolute.?path|attachment.?bytes|content.?bytes|raw.?bytes|data.?url/i;
 
 const DEFAULT_CAPABILITIES = Object.freeze({
   providerId: 'generic',
