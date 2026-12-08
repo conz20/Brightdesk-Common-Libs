@@ -282,3 +282,41 @@ test('API key and private key fields are classified as forbidden credential mate
   assert.equal(draft.valid, false);
   assert.ok(draft.errors.some(error => error.code === 'EMAIL_FORBIDDEN_FIELD'));
 });
+
+test('recipient display names reject header control characters', () => {
+  const result = validateEmailDraft(makeDraft({
+    to: [{ address: 'reader@example.com', displayName: 'Reader\\r\\nBcc: bad@example.com' }]
+  }), makeCapabilities());
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === 'EMAIL_INVALID_DISPLAY_NAME'));
+});
+
+test('batch metadata rejects API keys and private-key material', () => {
+  const request = {
+    batchId: 'batch-1',
+    messages: [makeDraft()],
+    confirmation: {
+      confirmed: true,
+      senderId: 'sender-1',
+      messageCount: 1,
+      recipientCount: 1
+    }
+  };
+  for (const unsafe of [
+    { ...request, apiKey: 'never-store-this' },
+    { ...request, confirmation: { ...request.confirmation, privateKey: 'never-store-this-either' } }
+  ]) {
+    const result = validateBatchRequest(unsafe, makeCapabilities());
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.code === 'EMAIL_FORBIDDEN_FIELD'));
+  }
+});
+
+test('provider message identifiers with control characters are not returned', () => {
+  const result = normalizeDeliveryResult({
+    status: 'accepted',
+    providerMessageId: 'provider-123\\r\\nBcc: attacker@example.com'
+  });
+  assert.equal(result.status, 'accepted');
+  assert.equal(Object.hasOwn(result, 'providerMessageId'), false);
+});
