@@ -242,6 +242,7 @@ test('batch requests enforce provider limits and require one explicitly confirme
     messages: [makeDraft({ draftId: 'draft-a' }), makeDraft({ draftId: 'draft-b' })],
     confirmation: {
       confirmed: true,
+      batchId: 'batch-1',
       senderId: 'sender-1',
       messageCount: 2,
       recipientCount: 2
@@ -298,6 +299,7 @@ test('batch metadata rejects API keys and private-key material', () => {
     messages: [makeDraft()],
     confirmation: {
       confirmed: true,
+      batchId: 'batch-1',
       senderId: 'sender-1',
       messageCount: 1,
       recipientCount: 1
@@ -332,4 +334,46 @@ test('delivery lifecycle prevents sending before preview and explicit confirmati
   assert.equal(canTransition('awaiting-confirmation', 'cancelled'), true);
   assert.equal(canTransition('unknown', 'accepted'), true);
   assert.equal(canTransition('unknown', 'submitted'), false);
+});
+
+test('C1 control characters are rejected in recipient metadata, subjects, attachment names and provider references', () => {
+  const c1 = String.fromCharCode(0x85);
+
+  const recipient = validateEmailDraft(makeDraft({
+    to: [{ address: 'reader@example.com', displayName: 'Reader' + c1 + 'Name' }]
+  }), makeCapabilities());
+  assert.equal(recipient.valid, false);
+  assert.ok(recipient.errors.some(error => error.code === 'EMAIL_INVALID_DISPLAY_NAME'));
+
+  const subject = validateEmailDraft(makeDraft({
+    subject: 'Quarterly report' + c1 + 'Bcc: attacker@example.com'
+  }), makeCapabilities());
+  assert.equal(subject.valid, false);
+  assert.ok(subject.errors.some(error => error.code === 'EMAIL_INVALID_HEADER_VALUE'));
+
+  const attachment = validateEmailDraft(makeDraft({
+    attachments: [{
+      attachmentId: 'att-1',
+      fileName: 'report' + c1 + '.pdf',
+      contentType: 'application/pdf',
+      sizeBytes: 100
+    }]
+  }), makeCapabilities());
+  assert.equal(attachment.valid, false);
+  assert.ok(attachment.errors.some(error => error.code === 'EMAIL_INVALID_ATTACHMENT_NAME'));
+
+  const delivery = normalizeDeliveryResult({
+    status: 'accepted',
+    providerMessageId: 'message-1' + c1 + 'injected'
+  });
+  assert.equal(delivery.status, 'accepted');
+  assert.equal(Object.hasOwn(delivery, 'providerMessageId'), false);
+});
+
+test('provider capability auth methods reject non-string and blank entries', () => {
+  for (const authMethods of [[null], ['oauth2-pkce', null], ['   ']]) {
+    const result = normalizeProviderCapabilities(makeCapabilities({ authMethods }));
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.code === 'EMAIL_INVALID_AUTH_METHODS'));
+  }
 });

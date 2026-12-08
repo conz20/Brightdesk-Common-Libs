@@ -87,7 +87,7 @@ function addError(errors, code, path, message) {
 function hasControlCharacters(value) {
   for (const character of value) {
     const code = character.codePointAt(0);
-    if (code < 32 || code === 127) return true;
+    if (code < 32 || (code >= 127 && code <= 159)) return true;
   }
   return false;
 }
@@ -348,8 +348,12 @@ export function normalizeProviderCapabilities(input) {
   let authMethods = [];
   if (!Array.isArray(input.authMethods) || input.authMethods.length === 0 || input.authMethods.length > EMAIL_AUTH_METHODS.length) {
     addError(errors, 'EMAIL_INVALID_AUTH_METHODS', 'capabilities.authMethods', 'At least one supported authentication method must be declared.');
+  } else if (input.authMethods.some(method =>
+    typeof method !== 'string' || !method.trim() || hasControlCharacters(method)
+  )) {
+    addError(errors, 'EMAIL_INVALID_AUTH_METHODS', 'capabilities.authMethods', 'Authentication methods must be non-empty text labels.');
   } else {
-    authMethods = [...new Set(input.authMethods.filter(method => typeof method === 'string'))];
+    authMethods = [...new Set(input.authMethods)];
     for (const method of authMethods) {
       if (!AUTH_METHODS.has(method)) addError(errors, 'EMAIL_UNSUPPORTED_AUTH_METHOD', 'capabilities.authMethods', 'Provider authentication method is not approved by the shared contract.');
     }
