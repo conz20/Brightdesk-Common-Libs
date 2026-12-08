@@ -1,1 +1,15 @@
 export { cloneJsonValue, readJsonValue, writeJsonValue } from './json-storage.mjs';
+export {
+  EMAIL_AUTH_METHODS,
+  EMAIL_CONTRACT_LIMITS,
+  EMAIL_CONTRACT_VERSION,
+  EMAIL_DELIVERY_STATES,
+  normalizeDeliveryResult,
+  normalizeEmailAddress,
+  normalizeProviderCapabilities,
+  normalizeSenderIdentity,
+  serializeEmailDraft,
+  validateBatchRequest,
+  validateEmailDraft,
+  validateSendConfirmation
+} from './email-contract.mjs';
