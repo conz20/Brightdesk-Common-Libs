@@ -6,12 +6,34 @@ export const EMAIL_DELIVERY_STATES = Object.freeze([
   'draft',
   'previewed',
   'awaiting-confirmation',
+  'submitted',
   'accepted',
   'rejected',
   'unknown',
   'cancelled',
   'partial'
 ]);
+
+const DELIVERY_TRANSITIONS = Object.freeze({
+  draft: ['previewed', 'cancelled'],
+  previewed: ['awaiting-confirmation', 'draft', 'cancelled'],
+  'awaiting-confirmation': ['submitted', 'cancelled'],
+  submitted: ['accepted', 'rejected', 'unknown', 'partial'],
+  unknown: ['accepted', 'rejected'],
+  accepted: [],
+  rejected: [],
+  cancelled: [],
+  partial: []
+});
+
+/**
+ * Validate lifecycle changes before a trusted runtime submits or reports a message.
+ * Unknown outcomes may be reconciled, but must not be silently re-submitted.
+ */
+export function canTransitionEmailDeliveryState(from, to) {
+  return Object.hasOwn(DELIVERY_TRANSITIONS, from)
+    && DELIVERY_TRANSITIONS[from].includes(to);
+}
 
 export const EMAIL_AUTH_METHODS = Object.freeze([
   'oauth2-pkce',
