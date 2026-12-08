@@ -123,6 +123,17 @@ test('provider capabilities are bounded and reject unknown authentication method
   assert.ok(unsafe.errors.some(error => error.code === 'EMAIL_CAPABILITY_LIMIT'));
 });
 
+test('provider attachment size limits are accepted without allowing attachment bytes', () => {
+  const valid = normalizeProviderCapabilities(makeCapabilities());
+  assert.equal(valid.valid, true);
+  assert.equal(valid.capabilities.maxAttachmentBytes, 10_000_000);
+  assert.equal(valid.capabilities.maxTotalAttachmentBytes, 20_000_000);
+
+  const unsafe = normalizeProviderCapabilities(makeCapabilities({ attachmentBytes: 128 }));
+  assert.equal(unsafe.valid, false);
+  assert.ok(unsafe.errors.some(error => error.code === 'EMAIL_FORBIDDEN_FIELD'));
+});
+
 test('valid email drafts normalise recipients and keep attachment references metadata-only', () => {
   const result = validateEmailDraft(makeDraft({
     to: [{ address: ' Reader@Example.com ', displayName: 'Reader' }],
