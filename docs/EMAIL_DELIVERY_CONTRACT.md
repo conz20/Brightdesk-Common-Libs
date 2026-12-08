@@ -42,15 +42,15 @@ A draft identifies a sender through an opaque local `senderId`. It contains To/C
 
 An attachment descriptor contains only `attachmentId`, `fileName`, `contentType` and `sizeBytes`. It must not contain a filesystem path, raw bytes, a data URL, a file handle or a provider upload object. The product's trusted main process resolves the opaque attachment ID to a user-selected file at send time, re-checks the file identity and size, and applies symlink/path and MIME safeguards before reading it.
 
-The common validator rejects header control characters, malformed addresses, unsafe file names, duplicate attachment IDs, oversize messages and credential/path-shaped fields. Duplicate recipient addresses are warnings so the compose UI can ask the user to review them. A syntax-valid address is not a guarantee of deliverability.
+The common validator rejects C0/C1 control characters in header values, display names, file names, sender metadata and provider references; it also rejects malformed addresses, unsafe file names, duplicate attachment IDs, oversize messages and credential/path-shaped fields. Authentication capability declarations must be non-empty, non-blank string labels from the allow-list; malformed entries are rejected instead of silently discarded. Duplicate recipient addresses are warnings so the compose UI can ask the user to review them. A syntax-valid address is not a guarantee of deliverability.
 
 HTML is validated only as text and is **not sanitised** by this module. The product must apply an allow-list HTML sanitiser before preview and submission and must also build a safe plain-text alternative.
 
 ## Confirmation and delivery semantics
 
-The UI must preview the selected sender, recipients, subject, message and attachment list before the user confirms. The trusted product process must bind the confirmation object to the genuine user interaction and the exact previewed draft; a boolean received from an untrusted renderer is not, by itself, a security control.
+The UI must preview the selected sender, recipients, subject, message and attachment list before the user confirms. The trusted product process must retain the exact canonical draft snapshot shown in that preview and compare it with the draft that is submitted after confirmation; matching only draft ID, sender ID and recipient/attachment counts is not enough to prove the content was unchanged. The process must also bind the confirmation object to the genuine user interaction; a boolean received from an untrusted renderer is not, by itself, a security control.
 
-Batch sending must have a bounded recipient/message count, explicit sender and recipient preview, provider-aware throttling, per-message outcomes, and a working pause/cancel path. Do not retry ambiguous submissions automatically.
+Batch confirmation must include the same opaque `batchId` as the reviewed request, the selected sender ID, exact message count and recipient count. Batch sending must have a bounded recipient/message count, explicit sender and recipient preview, provider-aware throttling, per-message outcomes, and a working pause/cancel path. Do not retry ambiguous submissions automatically.
 
 The message lifecycle is explicit: draft → previewed → awaiting-confirmation → submitted → accepted, rejected or unknown. A user may cancel before submission. Partial is a batch-level terminal outcome. An ambiguous unknown result may be reconciled to accepted or rejected, but must not be silently re-submitted because that can create duplicate email. **Accepted means the provider accepted the submission request; it does not prove delivery to the recipient's inbox.** If the provider result cannot be established, report unknown.
 
