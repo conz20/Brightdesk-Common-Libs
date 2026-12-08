@@ -286,7 +286,7 @@ test('API key and private key fields are classified as forbidden credential mate
 
 test('recipient display names reject header control characters', () => {
   const result = validateEmailDraft(makeDraft({
-    to: [{ address: 'reader@example.com', displayName: 'Reader\\r\\nBcc: bad@example.com' }]
+    to: [{ address: 'reader@example.com', displayName: 'Reader\r\nBcc: bad@example.com' }]
   }), makeCapabilities());
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === 'EMAIL_INVALID_DISPLAY_NAME'));
@@ -316,7 +316,7 @@ test('batch metadata rejects API keys and private-key material', () => {
 test('provider message identifiers with control characters are not returned', () => {
   const result = normalizeDeliveryResult({
     status: 'accepted',
-    providerMessageId: 'provider-123\\r\\nBcc: attacker@example.com'
+    providerMessageId: 'provider-123\r\nBcc: attacker@example.com'
   });
   assert.equal(result.status, 'accepted');
   assert.equal(Object.hasOwn(result, 'providerMessageId'), false);
