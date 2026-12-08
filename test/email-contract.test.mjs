@@ -65,7 +65,7 @@ test('email address normalisation trims safely and preserves display casing', ()
 });
 
 test('email address validation rejects header injection and malformed addresses', () => {
-  assert.equal(normalizeEmailAddress('reader@example.com\\r\\nBcc:other@example.com').valid, false);
+  assert.equal(normalizeEmailAddress('reader@example.com\r\nBcc:other@example.com').valid, false);
   assert.equal(normalizeEmailAddress('reader@@example.com').valid, false);
   assert.equal(normalizeEmailAddress('.reader@example.com').valid, false);
   assert.equal(normalizeEmailAddress('reader..name@example.com').valid, false);
@@ -139,7 +139,7 @@ test('valid email drafts normalise recipients and keep attachment references met
 });
 
 test('email drafts reject subject header injection and missing primary recipients', () => {
-  const injected = validateEmailDraft(makeDraft({ subject: 'Hello\\r\\nBcc: attacker@example.com' }), makeCapabilities());
+  const injected = validateEmailDraft(makeDraft({ subject: 'Hello\r\nBcc: attacker@example.com' }), makeCapabilities());
   assert.equal(injected.valid, false);
   assert.ok(injected.errors.some(error => error.code === 'EMAIL_INVALID_HEADER_VALUE'));
 
