@@ -118,7 +118,10 @@ function scanForbiddenFields(value, path, errors, seen = new Set()) {
   } else {
     for (const [key, child] of Object.entries(value)) {
       const childPath = path ? path + '.' + key : key;
-      if (FORBIDDEN_FIELD.test(key)) {
+      // These two names are bounded numeric capability limits, not file contents.
+      // Keep all other attachment/content byte fields forbidden.
+      const isAttachmentSizeLimit = key === 'maxAttachmentBytes' || key === 'maxTotalAttachmentBytes';
+      if (FORBIDDEN_FIELD.test(key) && !isAttachmentSizeLimit) {
         addError(errors, 'EMAIL_FORBIDDEN_FIELD', childPath, 'Credential and file-system fields are not permitted in the email contract.');
       } else {
         scanForbiddenFields(child, childPath, errors, seen);
