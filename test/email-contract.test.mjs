@@ -136,3 +136,25 @@ test('provider acceptance is never represented as confirmed inbox delivery', () 
   });
   assert.equal(normalizeEmailDeliveryOutcome({ status: 'delivered' }), null);
 });
+
+test('batch validation rejects credential-bearing batch metadata', () => {
+  const draft = {
+    senderId: 'sender-1',
+    recipients: { to: [{ email: 'alex@example.com' }], cc: [], bcc: [] },
+    subject: 'Hello',
+    body: { format: 'text', content: 'Hello there' },
+    attachments: []
+  };
+  assert.equal(validateEmailBatch({
+    drafts: [draft], explicitConfirmation: true, refreshToken: 'secret'
+  }).valid, false);
+});
+
+test('delivery outcome claims match accepted, rejected and unknown provider states', () => {
+  assert.equal(normalizeEmailDeliveryOutcome({ status: 'accepted' }).deliveryClaim,
+    'provider-accepted-not-inbox-confirmed');
+  assert.equal(normalizeEmailDeliveryOutcome({ status: 'rejected' }).deliveryClaim,
+    'provider-rejected');
+  assert.equal(normalizeEmailDeliveryOutcome({ status: 'unknown' }).deliveryClaim,
+    'submission-outcome-unknown');
+});
