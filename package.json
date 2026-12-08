@@ -4,14 +4,17 @@
   "private": true,
   "type": "module",
   "description": "Small language-native reusable libraries and contracts for Brightdesk products.",
-  "engines": { "node": "26.14.0" },
+  "engines": {
+    "node": "26.14.0"
+  },
   "exports": {
     ".": "./src/index.mjs",
-    "./json-storage": "./src/json-storage.mjs"
+    "./json-storage": "./src/json-storage.mjs",
+    "./email-contract": "./src/email-contract.mjs"
   },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
-    "check": "node --check src/json-storage.mjs && node --check src/index.mjs",
+    "check": "node --check src/json-storage.mjs && node --check src/email-contract.mjs && node --check src/index.mjs",
     "test": "node --test"
   }
 }
