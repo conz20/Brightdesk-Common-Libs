@@ -4,6 +4,7 @@ export {
   EMAIL_CONTRACT_LIMITS,
   EMAIL_CONTRACT_VERSION,
   EMAIL_DELIVERY_STATES,
+  canTransitionEmailDeliveryState,
   normalizeDeliveryResult,
   normalizeEmailAddress,
   normalizeProviderCapabilities,
