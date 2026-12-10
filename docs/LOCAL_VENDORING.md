@@ -31,3 +31,28 @@ Select a new reviewed Common-Libs commit, replace the snapshot byte-for-byte, up
 ## Adoption evidence
 
 A product counts as a consumer only after its runtime code calls the vendored API and CI verifies the pinned file, its provenance and the product behavior. A provenance record without runtime use is not adoption.
+
+
+## Main-process system-language helper
+
+The Electron main-process helper is distributed separately from the browser storage helper:
+
+1. Pin a reviewed Common-Libs commit.
+2. Copy `src/system-language-preferences.mjs` byte-for-byte to `src/vendor/brightdesk-common-libs/system-language-preferences.mjs`.
+3. Record its source path, API version, upstream commit and Git blob SHA in the product's existing `src/vendor/brightdesk-common-libs/UPSTREAM.json` provenance record. Keep the existing JSON-storage entry and add a separate file record rather than overwriting it.
+4. Load it only from the Electron main process. After `app.whenReady()`, dynamically import the local file and call `detectPreferredSystemLanguages({ app })`.
+5. Pass only model-language tags from Brightdesk-approved local speech packs to `selectPreferredLanguage`. Show non-exact fallback choices for user confirmation.
+
+Example:
+
+~~~js
+app.whenReady().then(async () => {
+  const { detectPreferredSystemLanguages } = await import(
+    './vendor/brightdesk-common-libs/system-language-preferences.mjs'
+  );
+  const detected = detectPreferredSystemLanguages({ app });
+  // Keep this in the local first-run setup flow; do not log or transmit it.
+});
+~~~
+
+The helper is already inside the signed/packaged application as a checked-in source file. Do not fetch Common-Libs, language lists or model files from GitHub or a package registry during installation or runtime. A preference detection result is not proof that a recognition model exists for that language.

@@ -8,6 +8,8 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
 - `src/index.mjs` exports the public module surface.
+- `src/system-language-preferences.mjs` reads the preferred desktop-language list from an injected Electron app adapter, normalizes locale identifiers and safely matches approved model-language capabilities. It has 20 focused contract tests; it does not import Electron or access the network.
+- `docs/SYSTEM_LANGUAGE_PREFERENCES_API.md` documents the API, Electron 45.2.1 platform behavior, first-run use and privacy boundaries.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
 - `test/json-storage.test.mjs` contains eight contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
@@ -26,7 +28,7 @@ npm test
 
 Common Libraries owns small reusable primitives and their stable contracts. Product repositories retain their own state models, schema migrations, status messages, UI behavior and persistence decisions. The library must not import product code, Electron globals, Brightdesk-AI, paid services or network APIs.
 
-The first helper intentionally requires a storage adapter. This makes it testable with a simple in-memory implementation and usable by browser storage, without coupling the package to a specific product or runtime.
+Shared helpers remain independent of product code and remote services. The system-language API receives the Electron app object by injection, so the library itself does not import Electron or become dependent on a particular desktop host.
 
 ## Offline consumer distribution
 
