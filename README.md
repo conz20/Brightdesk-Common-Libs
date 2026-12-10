@@ -2,15 +2,18 @@
 
 Small, language-native shared libraries and contracts for Brightdesk products.
 
-> **Status:** The first JavaScript JSON/storage utility is implemented with eight passing tests. Its browser-compatible entry is now used by nine Brightdesk products through pinned, checked-in local copies. This repository remains private and unpublished.
+> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is now used by nine Brightdesk products through pinned, checked-in local copies. This repository remains private and unpublished.
 
 ## Implemented foundation
 
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
+- `src/email-contract.mjs` defines the versioned, provider-neutral email sender, capability, draft, confirmation, batch and delivery-result contracts with pure validation helpers. It contains no provider connection, credentials, network transport or Electron dependency.
 - `src/index.mjs` exports the public module surface.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
-- `test/json-storage.test.mjs` contains eight contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
+- `test/json-storage.test.mjs` contains nine contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
+- `test/email-contract.test.mjs` contains 23 focused contract tests covering safe sender metadata, provider capability limits, typed authentication declarations, address validation, C0/C1 header controls, recipient duplication, metadata-only attachments, explicit confirmation, bounded batch IDs, credential-field rejection and delivery-state normalisation.
+- `docs/EMAIL_DELIVERY_CONTRACT.md` documents the provider-neutral boundary and the trusted-runtime responsibilities.
 - `.github/workflows/quality.yml` checks the contract using Node.js 26.14.0 and pinned third-party actions.
 
 ## Commands
@@ -51,3 +54,8 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 ## Development toolchain
 
 Brightdesk Common Libraries uses Node.js **26.14.0 LTS** for local development and automated contract checks. Its version is pinned in the package manifest, lockfile, runtime checker and GitHub-hosted quality workflow.
+
+
+## Email contract boundary
+
+The email contract is a pure shared schema and validation layer. Products must use it from a trusted local process and vendor the reviewed source at a pinned commit. It is not a browser mail client and must not be added to the renderer's browser-global bundle. Provider OAuth, OS credential-vault access, network submission, attachment-file access and user-confirmation binding remain separate, security-reviewed implementation work. See `docs/EMAIL_DELIVERY_CONTRACT.md`.
