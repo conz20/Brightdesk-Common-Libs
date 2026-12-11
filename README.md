@@ -2,7 +2,7 @@
 
 Small, language-native shared libraries and contracts for Brightdesk products.
 
-> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is consumed by Brightdesk products through pinned, checked-in local copies. The provider-neutral email contract is implemented with focused regression coverage. The Ed25519 signed-release verifier is being added on a separate review branch; it is not yet a verified runtime consumer integration. This repository remains private and unpublished.
+> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is consumed by Brightdesk products through pinned, checked-in local copies. The provider-neutral email contract is implemented with focused regression coverage. The Ed25519 signed-release verifier is implemented on this review branch. Suite PR #185 now contains a draft main-process consumer, a persistent anti-replay store and a manual signed-catalogue check, but its production public-key allow-list is empty and the consumer is not merged or production-approved. This repository remains private and unpublished.
 
 ## Implemented foundations
 
@@ -49,7 +49,7 @@ The email contract is a pure shared schema and validation layer. It is not a bro
 
 ## Proposed first release-verifier consumer
 
-[Brightdesk Suite PR #185](https://github.com/conz20/Brightdesk-suite/pull/185) proposes the first trusted-main-process consumer of `src/release-manifest-signature.cjs`. It vendors the exact verifier from this branch, pins the upstream commit and Git blob SHA, and adds a Suite-owned validator for the canonical Release Tools v1 manifest. That PR is still draft and unmerged, so this is proposed consumer work, not accepted runtime adoption. No production public key is provisioned and no customer release is yet verified through this path.
+[Brightdesk Suite PR #185](https://github.com/conz20/Brightdesk-suite/pull/185) is the first trusted-main-process consumer. It vendors the exact verifier from this branch, pins the upstream commit and Git blob SHA, validates the canonical Release Tools v1 manifest, adds a bounded persistent anti-replay store and exposes a manual signed-catalogue check in the Apps screen. That PR remains draft and unmerged, so this is proposed consumer work, not accepted runtime adoption. Its production public-key allow-list is deliberately empty; it makes no network request until an owner-approved public key is pinned. No customer release is yet verified through this path.
 
 [Brightdesk Release Tools PR #16](https://github.com/conz20/Brightdesk-Release-Tools/pull/16) also vendors the verifier in its draft signing tests so it can self-verify detached signatures before writing them. Neither draft consumer makes Common-Libs a customer runtime network dependency: both use checked-in source snapshots.
 
