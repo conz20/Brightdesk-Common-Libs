@@ -2,7 +2,7 @@
 
 Small, language-native shared libraries and contracts for Brightdesk products.
 
-> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is consumed by Brightdesk products through pinned, checked-in local copies. The provider-neutral email contract is implemented with focused regression coverage. The Ed25519 signed-release verifier is implemented on this review branch. Suite PR #185 now contains a draft main-process consumer, a persistent anti-replay store and a manual signed-catalogue check, but its production public-key allow-list is empty and the consumer is not merged or production-approved. This repository remains private and unpublished.
+> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is consumed by Brightdesk products through pinned, checked-in local copies. The provider-neutral email contract is implemented with focused regression coverage. The Ed25519 signed-release verifier is implemented on this review branch. Suite PR #185 now contains draft main-process verification, persistent anti-replay state and an owner-gated collector that uses the verifier indirectly through Release Tools' pinned signer and the Suite's vendored verifier; its production public-key allow-list remains empty, so no real release can pass final verification yet. This repository remains private and unpublished.
 
 ## Implemented foundations
 
