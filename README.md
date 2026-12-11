@@ -47,6 +47,12 @@ The browser-compatible classic-script entry is `src/browser/json-storage.js`. Pr
 
 The email contract is a pure shared schema and validation layer. It is not a browser mail client. Provider OAuth, OS credential-vault access, network submission, attachment-file access and user-confirmation binding remain separate, security-reviewed implementation work. See `docs/EMAIL_DELIVERY_CONTRACT.md`.
 
+## Proposed first release-verifier consumer
+
+[Brightdesk Suite PR #185](https://github.com/conz20/Brightdesk-suite/pull/185) proposes the first trusted-main-process consumer of `src/release-manifest-signature.cjs`. It vendors the exact verifier from this branch, pins the upstream commit and Git blob SHA, and adds a Suite-owned validator for the canonical Release Tools v1 manifest. That PR is still draft and unmerged, so this is proposed consumer work, not accepted runtime adoption. No production public key is provisioned and no customer release is yet verified through this path.
+
+[Brightdesk Release Tools PR #16](https://github.com/conz20/Brightdesk-Release-Tools/pull/16) also vendors the verifier in its draft signing tests so it can self-verify detached signatures before writing them. Neither draft consumer makes Common-Libs a customer runtime network dependency: both use checked-in source snapshots.
+
 ## Release-signature boundary
 
 The release verifier accepts only a signed detached Ed25519 envelope and a caller-supplied allow-list of public keys. It authenticates the exact manifest bytes, not the freshness of the information. Consumers must enforce the release-manifest schema, compare against the installed version and persist anti-downgrade state. Private signing keys belong only in the protected release workflow, never in customer software.
