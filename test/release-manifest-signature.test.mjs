@@ -36,6 +36,7 @@ test('verifies an exact-byte Ed25519-signed JSON document and returns its digest
   assert.equal(result.keyId, 'brightdesk-release-test-2026');
   assert.equal(result.sha256, fixture.digest);
   assert.deepEqual(result.manifest, { schemaVersion: 1, releaseVersion: '0.1.0' });
+  assert.equal(Object.isFrozen(result.manifest), true);
 });
 
 test('rejects a changed manifest even when its JSON meaning is similar', () => {
@@ -92,27 +93,25 @@ test('rejects malformed base64, non-Ed25519 keys and invalid JSON after signatur
   }), error => error.code === 'RELEASE_SIGNATURE_ENVELOPE_INVALID');
 
   const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const signature = sign(null, fixture.payload, rsa.privateKey);
-  envelope.signature = signature.toString('base64');
   assert.throws(() => verifySignedManifest({
     manifestBytes: fixture.payload,
-    signatureBytes: Buffer.from(JSON.stringify(envelope)),
+    signatureBytes: fixture.signatureDocument,
     trustedKeys: { 'brightdesk-release-test-2026': rsa.publicKey.export({ type: 'spki', format: 'pem' }) }
   }), error => error.code === 'RELEASE_SIGNING_KEY_INVALID');
 
   const invalidJson = Buffer.from('{', 'utf8');
-  const validInvalidJsonSignature = sign(null, invalidJson, generateKeyPairSync('ed25519').privateKey);
-  const publicKeyFixture = generateKeyPairSync('ed25519');
-  const invalidSignature = Buffer.from(JSON.stringify({
-    schemaVersion: 1, algorithm: 'Ed25519', keyId: 'brightdesk-release-test-2026',
-    signature: sign(null, invalidJson, publicKeyFixture.privateKey).toString('base64')
+  const invalidJsonKeys = generateKeyPairSync('ed25519');
+  const invalidJsonSignature = Buffer.from(JSON.stringify({
+    schemaVersion: 1,
+    algorithm: 'Ed25519',
+    keyId: 'brightdesk-release-test-2026',
+    signature: sign(null, invalidJson, invalidJsonKeys.privateKey).toString('base64')
   }));
   assert.throws(() => verifySignedManifest({
     manifestBytes: invalidJson,
-    signatureBytes: invalidSignature,
-    trustedKeys: { 'brightdesk-release-test-2026': publicKeyFixture.publicKey.export({ type: 'spki', format: 'pem' }) }
+    signatureBytes: invalidJsonSignature,
+    trustedKeys: { 'brightdesk-release-test-2026': invalidJsonKeys.publicKey.export({ type: 'spki', format: 'pem' }) }
   }), error => error.code === 'RELEASE_MANIFEST_INVALID');
-  assert.equal(validInvalidJsonSignature.length, 64);
 });
 
 test('rejects oversized, empty and incorrectly typed manifest inputs', () => {
