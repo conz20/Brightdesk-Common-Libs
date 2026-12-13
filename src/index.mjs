@@ -49,3 +49,9 @@ export {
   solveBezierProgressForTime,
   evaluateScalarSegment
 } from './motion-curves.mjs';
+
+export {
+  resampleWaveformPeaks,
+  createWaveformBars,
+  formatAudioTime
+} from './audio-waveform.mjs';

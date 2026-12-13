@@ -48,3 +48,16 @@ The Brightdesk module adapts only shape-geometry concepts: bounded rectangle and
 - Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
 
 The adaptation keeps only cubic scalar evaluation, default one-third tangent handles, bounded time-to-progress solving and scalar step/linear/Bezier interpolation. It does not include the upstream video timeline, media-time WASM, editor keyframe CRUD, React state, playback system or any hosted/provider service.
+
+
+## Local waveform peak and bar-geometry helpers
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Relevant source files:
+  - `artcraft-native/src/ui/waveform.rs` (blob `4b66929525425f2245e445d59471385fa0375870`)
+  - `artcraft-native/src/backend/audio.rs` (blob `8b155ae0f13fc73bbbcdc484287e3323e7efc787`)
+- Brightdesk adaptation: `src/audio-waveform.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The Brightdesk adaptation keeps only max-peak resampling, normalized bar geometry, played/unplayed flags and elapsed-time formatting. It accepts already-decoded local peak arrays. It does not download audio, decode audio files, create playback devices, seek tracks, use remote URLs, render an egui widget or import ArtCraft theme/icons/UI. The caller owns decoding, storage, playback, UI and accessibility.
