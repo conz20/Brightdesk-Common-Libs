@@ -10,11 +10,12 @@
   "exports": {
     ".": "./src/index.mjs",
     "./json-storage": "./src/json-storage.mjs",
-    "./email-contract": "./src/email-contract.mjs"
+    "./email-contract": "./src/email-contract.mjs",
+    "./release-manifest-signature": "./src/release-manifest-signature.cjs"
   },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
-    "check": "node --check src/json-storage.mjs && node --check src/email-contract.mjs && node --check src/index.mjs",
+    "check": "node --check src/json-storage.mjs && node --check src/email-contract.mjs && node --check src/release-manifest-signature.cjs && node --check src/index.mjs",
     "test": "node --test"
   }
 }

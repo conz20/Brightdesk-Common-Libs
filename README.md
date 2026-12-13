@@ -2,19 +2,18 @@
 
 Small, language-native shared libraries and contracts for Brightdesk products.
 
-> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is now used by nine Brightdesk products through pinned, checked-in local copies. This repository remains private and unpublished.
+> **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is consumed by Brightdesk products through pinned, checked-in local copies. The provider-neutral email contract is implemented with focused regression coverage. The Ed25519 signed-release verifier is implemented on this review branch. Suite PR #185 now contains draft main-process verification, persistent anti-replay state and an owner-gated collector that uses the verifier indirectly through Release Tools' pinned signer and the Suite's vendored verifier; its production public-key allow-list remains empty, so no real release can pass final verification yet. This repository remains private and unpublished.
 
-## Implemented foundation
+## Implemented foundations
 
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
-- `src/email-contract.mjs` defines the versioned, provider-neutral email sender, capability, draft, confirmation, batch and delivery-result contracts with pure validation helpers. It contains no provider connection, credentials, network transport or Electron dependency.
-- `src/index.mjs` exports the public module surface.
-- `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
-- `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
-- `test/json-storage.test.mjs` contains nine contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
-- `test/email-contract.test.mjs` contains 23 focused contract tests covering safe sender metadata, provider capability limits, typed authentication declarations, address validation, C0/C1 header controls, recipient duplication, metadata-only attachments, explicit confirmation, bounded batch IDs, credential-field rejection and delivery-state normalisation.
-- `docs/EMAIL_DELIVERY_CONTRACT.md` documents the provider-neutral boundary and the trusted-runtime responsibilities.
-- `.github/workflows/quality.yml` checks the contract using Node.js 26.14.0 and pinned third-party actions.
+- `src/email-contract.mjs` defines the versioned, provider-neutral email sender, capability, draft, confirmation, batch and delivery-result contracts with pure validation helpers.
+- `src/release-manifest-signature.cjs` provides bounded Ed25519 verification for exact manifest bytes using Node's built-in crypto only. It rejects unknown signing keys and malformed signatures before JSON is trusted. The detached envelope supports a reviewed public-key allow-list for key rotation. Its draft implementation and tests are under review in [PR #23](https://github.com/conz20/Brightdesk-Common-Libs/pull/23); no product runtime is yet claimed as a consumer.
+- `src/index.mjs` exports the shared library surface.
+- `docs/JSON_STORAGE_API.md`, `docs/EMAIL_DELIVERY_CONTRACT.md` and `docs/RELEASE_MANIFEST_SIGNATURE.md` define the versioned contracts and trusted-runtime boundaries.
+- `docs/CONSUMER_EVIDENCE.md` records verified consumer adoption and provenance.
+- `test/` contains contract tests for JSON storage, email delivery and signed release-manifest verification.
+- `.github/workflows/quality.yml` checks the contracts using Node.js 26.14.0 and pinned third-party actions.
 
 ## Commands
 
@@ -29,33 +28,31 @@ npm test
 
 Common Libraries owns small reusable primitives and their stable contracts. Product repositories retain their own state models, schema migrations, status messages, UI behavior and persistence decisions. The library must not import product code, Electron globals, Brightdesk-AI, paid services or network APIs.
 
-The first helper intentionally requires a storage adapter. This makes it testable with a simple in-memory implementation and usable by browser storage, without coupling the package to a specific product or runtime.
+The release signature helper uses Node's built-in cryptography but has no network, Electron, file-system or UI behavior. It verifies bytes supplied by a trusted caller; it never downloads a manifest or obtains a private key.
 
 ## Offline consumer distribution
 
-The browser-compatible classic-script entry is `src/browser/json-storage.js`. Product repositories vendor that exact file into their own source tree and pin its upstream Common-Libs commit and Git blob SHA in a local provenance record. The product loads the checked-in file before its renderer code. This keeps the helper available in offline desktop builds without a package registry, private Git download or runtime network request. See `docs/LOCAL_VENDORING.md`.
-
-## Adoption evidence
-
-Brightdesk Pages, Sheets, Decks, Notes, Database and Forms now call the shared JSON storage API from their renderer code. Each product packages a checked-in copy of `src/browser/json-storage.js`, verifies the exact upstream Git blob SHA, and has a consumer test covering the local script load order and storage-key behavior.
-
-This is source-level and test-backed adoption through local vendoring, not a published npm dependency. The library remains private and unpublished. The remaining product (Lists) is not yet claimed as a consumer; its integration is awaiting successful exact-head CI and merge.
+The browser-compatible classic-script entry is `src/browser/json-storage.js`. Product repositories vendor that exact file into their own source tree and pin its upstream Common-Libs commit and Git blob SHA in a local provenance record. The main-process release verifier uses the separate `src/release-manifest-signature.cjs` entry and must be vendored into a trusted Node process, never a renderer. See `docs/LOCAL_VENDORING.md`.
 
 ## Compatibility policy
 
 - Node.js tooling targets 26.14.0.
-- Public function names, arguments, return values and error semantics are documented in `docs/JSON_STORAGE_API.md`.
+- Public function names, arguments, return values and error semantics are documented.
 - Any breaking API change requires a major version increment and migration notes.
 - Add a focused contract test before changing behavior.
 - Preserve JavaScript, TypeScript and Rust where their component boundaries call for them; this package does not attempt to standardize all ecosystem languages.
-- The Common-Libs package itself remains private and unpublished; the browser helper is locally vendored by the nine verified consumers.
-
-
-## Development toolchain
-
-Brightdesk Common Libraries uses Node.js **26.14.0 LTS** for local development and automated contract checks. Its version is pinned in the package manifest, lockfile, runtime checker and GitHub-hosted quality workflow.
-
+- The Common-Libs repository remains private and unpublished; products use exact, reviewed, locally vendored source snapshots.
 
 ## Email contract boundary
 
-The email contract is a pure shared schema and validation layer. Products must use it from a trusted local process and vendor the reviewed source at a pinned commit. It is not a browser mail client and must not be added to the renderer's browser-global bundle. Provider OAuth, OS credential-vault access, network submission, attachment-file access and user-confirmation binding remain separate, security-reviewed implementation work. See `docs/EMAIL_DELIVERY_CONTRACT.md`.
+The email contract is a pure shared schema and validation layer. It is not a browser mail client. Provider OAuth, OS credential-vault access, network submission, attachment-file access and user-confirmation binding remain separate, security-reviewed implementation work. See `docs/EMAIL_DELIVERY_CONTRACT.md`.
+
+## Proposed first release-verifier consumer
+
+[Brightdesk Suite PR #185](https://github.com/conz20/Brightdesk-suite/pull/185) is the first trusted-main-process consumer. It vendors the exact verifier from this branch, pins the upstream commit and Git blob SHA, validates the canonical Release Tools v1 manifest, adds a bounded persistent anti-replay store and exposes a manual signed-catalogue check in the Apps screen. That PR remains draft and unmerged, so this is proposed consumer work, not accepted runtime adoption. Its production public-key allow-list is deliberately empty; it makes no network request until an owner-approved public key is pinned. No customer release is yet verified through this path.
+
+[Brightdesk Release Tools PR #16](https://github.com/conz20/Brightdesk-Release-Tools/pull/16) also vendors the verifier in its draft signing tests so it can self-verify detached signatures before writing them. Neither draft consumer makes Common-Libs a customer runtime network dependency: both use checked-in source snapshots.
+
+## Release-signature boundary
+
+The release verifier accepts only a signed detached Ed25519 envelope and a caller-supplied allow-list of public keys. It authenticates the exact manifest bytes, not the freshness of the information. Consumers must enforce the release-manifest schema, compare against the installed version and persist anti-downgrade state. Private signing keys belong only in the protected release workflow, never in customer software.
