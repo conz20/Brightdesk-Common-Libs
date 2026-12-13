@@ -74,3 +74,10 @@ Brightdesk Common Libraries uses Node.js **26.14.0 LTS** for local development a
 ## Email contract boundary
 
 The email contract is a pure shared schema and validation layer. Products must use it from a trusted local process and vendor the reviewed source at a pinned commit. It is not a browser mail client and must not be added to the renderer's browser-global bundle. Provider OAuth, OS credential-vault access, network submission, attachment-file access and user-confirmation binding remain separate, security-reviewed implementation work. See `docs/EMAIL_DELIVERY_CONTRACT.md`.
+
+
+## Selection rectangle geometry
+
+- `src/selection-geometry.mjs` provides DOM-independent drag-rectangle normalization and inclusive rectangle-intersection checks.
+- [Selection geometry API](docs/SELECTION_GEOMETRY_API.md) describes coordinate-space ownership and edge-touch behaviour.
+- `test/selection-geometry.test.mjs` covers drag direction, overlap, containment, edge contact, degenerate rectangles and invalid inputs.
