@@ -107,3 +107,16 @@ The adaptation keeps the generic Euclidean greatest-common-divisor reduction whi
 - Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
 
 The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
+
+
+## Portable safe filename-component helper
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Source file: `crates/desktop/artcraft/src/core/state/app_preferences/preferred_download_filename.rs` (blob `9cc0e736b52eb400f34a0a41aa0ae1bf711f72be`).
+- Brightdesk adaptation: `src/safe-filename.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+Brightdesk adapts only the generic unsafe-character filtering, traversal-like dot neutralization, UTF-8 filename length bound and Windows reserved-device-name guard. It uses a neutral `file_` prefix and fallback rather than any upstream product name. ArtCraft's custom download-name preferences, model slugs, date tokens, serialization types, account/provider logic and product UI are excluded.
+
+The helper returns a basename only. It is not a path validator or filesystem sandbox and does not replace trusted destination resolution, safe file-creation policy or collision handling.
