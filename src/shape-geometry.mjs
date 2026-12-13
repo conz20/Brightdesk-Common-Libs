@@ -13,7 +13,7 @@ const MAX_STAR_POINTS = 12;
 
 function finiteNumber(value, name) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new TypeError(\`\${name} must be a finite number.\`);
+    throw new TypeError(`${name} must be a finite number.`);
   }
   return value;
 }
@@ -21,7 +21,7 @@ function finiteNumber(value, name) {
 function positiveDimension(value, name) {
   finiteNumber(value, name);
   if (value <= 0 || value > MAX_DIMENSION) {
-    throw new RangeError(\`\${name} must be greater than zero and no greater than \${MAX_DIMENSION}.\`);
+    throw new RangeError(`${name} must be greater than zero and no greater than ${MAX_DIMENSION}.`);
   }
   return value;
 }
@@ -42,7 +42,7 @@ function svgNumber(value) {
 }
 
 function pointPair(point) {
-  return \`\${svgNumber(point.x)} \${svgNumber(point.y)}\`;
+  return `${svgNumber(point.x)} ${svgNumber(point.y)}`;
 }
 
 function makePathBounds(width, height) {
@@ -64,19 +64,19 @@ export function createRectanglePath({ width, height, cornerRadius = 0 } = {}) {
   const r = svgNumber(radius);
 
   if (radius === 0) {
-    return \`M 0 0 H \${w} V \${h} H 0 Z\`;
+    return `M 0 0 H ${w} V ${h} H 0 Z`;
   }
 
   return [
-    \`M \${r} 0\`,
-    \`H \${svgNumber(bounds.width - radius)}\`,
-    \`Q \${w} 0 \${w} \${r}\`,
-    \`V \${svgNumber(bounds.height - radius)}\`,
-    \`Q \${w} \${h} \${svgNumber(bounds.width - radius)} \${h}\`,
-    \`H \${r}\`,
-    \`Q 0 \${h} 0 \${svgNumber(bounds.height - radius)}\`,
-    \`V \${r}\`,
-    \`Q 0 0 \${r} 0 Z\`
+    `M ${r} 0`,
+    `H ${svgNumber(bounds.width - radius)}`,
+    `Q ${w} 0 ${w} ${r}`,
+    `V ${svgNumber(bounds.height - radius)}`,
+    `Q ${w} ${h} ${svgNumber(bounds.width - radius)} ${h}`,
+    `H ${r}`,
+    `Q 0 ${h} 0 ${svgNumber(bounds.height - radius)}`,
+    `V ${r}`,
+    `Q 0 0 ${r} 0 Z`
   ].join(' ');
 }
 
@@ -88,9 +88,9 @@ export function createEllipsePath({ width, height } = {}) {
   const cx = rx;
   const cy = ry;
   return [
-    \`M \${svgNumber(cx - rx)} \${svgNumber(cy)}\`,
-    \`A \${svgNumber(rx)} \${svgNumber(ry)} 0 1 0 \${svgNumber(cx + rx)} \${svgNumber(cy)}\`,
-    \`A \${svgNumber(rx)} \${svgNumber(ry)} 0 1 0 \${svgNumber(cx - rx)} \${svgNumber(cy)} Z\`
+    `M ${svgNumber(cx - rx)} ${svgNumber(cy)}`,
+    `A ${svgNumber(rx)} ${svgNumber(ry)} 0 1 0 ${svgNumber(cx + rx)} ${svgNumber(cy)}`,
+    `A ${svgNumber(rx)} ${svgNumber(ry)} 0 1 0 ${svgNumber(cx - rx)} ${svgNumber(cy)} Z`
   ].join(' ');
 }
 
@@ -118,7 +118,7 @@ export function createPolygonPath({ width, height, sides = 5, cornerRadius = 0 }
   const requestedRadius = Math.max(0, finiteNumber(cornerRadius, 'cornerRadius'));
 
   if (requestedRadius === 0) {
-    return \`M \${pointPair(vertices[0])} \${vertices.slice(1).map(point => \`L \${pointPair(point)}\`).join(' ')} Z\`;
+    return `M ${pointPair(vertices[0])} ${vertices.slice(1).map(point => `L ${pointPair(point)}`).join(' ')} Z`;
   }
 
   const commands = [];
@@ -143,9 +143,9 @@ export function createPolygonPath({ width, height, sides = 5, cornerRadius = 0 }
       y: current.y + toNext.y * offset
     };
 
-    if (index === 0) commands.push(\`M \${pointPair(start)}\`);
-    else commands.push(\`L \${pointPair(start)}\`);
-    commands.push(\`Q \${pointPair(current)} \${pointPair(end)}\`);
+    if (index === 0) commands.push(`M ${pointPair(start)}`);
+    else commands.push(`L ${pointPair(start)}`);
+    commands.push(`Q ${pointPair(current)} ${pointPair(end)}`);
   }
 
   commands.push('Z');
@@ -178,7 +178,7 @@ export function createStarPoints({ width, height, points = 5, depth = 0.45 } = {
 /** Creates an SVG path for a regular star. */
 export function createStarPath(options = {}) {
   const points = createStarPoints(options);
-  return \`M \${pointPair(points[0])} \${points.slice(1).map(point => \`L \${pointPair(point)}\`).join(' ')} Z\`;
+  return `M ${pointPair(points[0])} ${points.slice(1).map(point => `L ${pointPair(point)}`).join(' ')} Z`;
 }
 
 /** Creates a size-bounded SVG path for one of the built-in Brightdesk shapes. */
@@ -193,7 +193,7 @@ export function createShapePath({ type, width, height, ...options } = {}) {
     case 'star':
       return createStarPath({ width, height, points: options.points, depth: options.depth });
     default:
-      throw new RangeError(\`Unsupported shape type: \${String(type)}.\`);
+      throw new RangeError(`Unsupported shape type: ${String(type)}.`);
   }
 }
 
