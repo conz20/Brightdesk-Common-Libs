@@ -32,3 +32,12 @@ export {
   requestAudioPlayback,
   notifyAudioStopped
 } from './audio-playback-controller.mjs';
+export {
+  createRectanglePath,
+  createEllipsePath,
+  createPolygonPoints,
+  createPolygonPath,
+  createStarPoints,
+  createStarPath,
+  createShapePath
+} from './shape-geometry.mjs';

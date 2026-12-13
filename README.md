@@ -8,6 +8,9 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
 - `src/email-contract.mjs` defines the versioned, provider-neutral email sender, capability, draft, confirmation, batch and delivery-result contracts with pure validation helpers. It contains no provider connection, credentials, network transport or Electron dependency.
+- `src/shape-geometry.mjs` creates bounded SVG path geometry for rectangles, ellipses, regular polygons and stars; it is UI- and renderer-independent.
+- `docs/SHAPE_GEOMETRY_API.md` documents supported parameters, bounds and product integration ownership.
+- `test/shape-geometry.test.mjs` covers shape paths, bounds, parameter limits and invalid inputs.
 - `src/index.mjs` exports the public module surface.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
