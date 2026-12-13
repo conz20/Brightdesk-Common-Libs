@@ -28,10 +28,7 @@ The shared `color-conversion` module provides framework-neutral conversion helpe
 import { hexToHsv, hsvToHex } from 'brightdesk-common-libs/color-conversion';
 
 const colour = hexToHsv('#3a86ff');
-// { h: ..., s: ..., v: ... }
-
-const hex = hsvToHex({ h: 210, s: 77.5, v: 100 });
-// '#3a86ff' (rounded RGB conversion)
+const hex = hsvToHex(colour); // '#3a86ff'
 ```
 
 The module is pure calculation only. It does not create a picker UI, choose product colours, apply contrast rules, read stylesheets or access the filesystem/network. Product interfaces own their own palette, theme tokens, alpha handling, colour accessibility checks and persistence.
