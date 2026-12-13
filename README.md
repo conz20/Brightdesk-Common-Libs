@@ -9,7 +9,7 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
 - `src/email-contract.mjs` defines the versioned, provider-neutral email sender, capability, draft, confirmation, batch and delivery-result contracts with pure validation helpers. It contains no provider connection, credentials, network transport or Electron dependency.
 - `src/shape-geometry.mjs` creates bounded SVG path geometry for rectangles, ellipses, regular polygons and stars; it is UI- and renderer-independent.
-- `src/motion-curves.mjs` evaluates bounded linear, step and cubic-Bezier scalar segments for renderer-independent motion and presentation animation.
+- `src/motion-curves.mjs` evaluates bounded linear, step and cubic-Bezier scalar segments, splits curves exactly, and converts between tangent handles and normalized curve-editor controls.
 - `src/audio-waveform.mjs` converts local normalized audio peaks into bounded waveform bars and playback-progress geometry.
 - `docs/AUDIO_WAVEFORM_API.md` documents peak resampling, bar dimensions and limits.
 - `test/audio-waveform.test.mjs` covers peak reduction, geometry bounds, progress and malformed input.
