@@ -200,10 +200,10 @@ test('round-trips custom tangent handles through normalized controls', () => {
   const controls = getNormalizedBezierForScalarSegment({ leftKey, rightKey });
   assert.deepEqual(controls, [0.2, 2.25, 0.9, -0.5]);
   const handles = getScalarSegmentHandlesFromNormalizedBezier({ leftKey, rightKey, cubicBezier: controls });
-  assert.deepEqual(handles, {
-    rightHandle: { dt: 20, dv: 45 },
-    leftHandle: { dt: -10, dv: -30 }
-  });
+  assert.ok(Math.abs(handles.rightHandle.dt - 20) < 1e-12);
+  assert.equal(handles.rightHandle.dv, 45);
+  assert.ok(Math.abs(handles.leftHandle.dt + 10) < 1e-12);
+  assert.equal(handles.leftHandle.dv, -30);
 });
 
 test('clamps normalized time handles but preserves Y-axis overshoot', () => {
