@@ -65,3 +65,9 @@ export {
   getScalarSegmentHandlesFromNormalizedBezier
 } from './motion-curves.mjs';
 export { dimensionToAspectRatio } from './aspect-ratio.mjs';
+
+export {
+  parseCssGradient,
+  stringifyCssGradient,
+  MAX_GRADIENT_SOURCE_LENGTH
+} from './css-gradient-parser.mjs';

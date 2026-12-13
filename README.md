@@ -12,6 +12,9 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `src/motion-curves.mjs` evaluates bounded linear, step and cubic-Bezier scalar segments, splits curves exactly, and converts between tangent handles and normalized curve-editor controls.
 - `src/audio-waveform.mjs` converts local normalized audio peaks into bounded waveform bars and playback-progress geometry.
 - `src/aspect-ratio.mjs` reduces positive integer pixel dimensions into a simple width:height ratio.
+- `src/css-gradient-parser.mjs` provides bounded parsing and serialization for linear, radial and conic CSS gradient syntax.
+- `docs/CSS_GRADIENT_PARSER_API.md` documents the parser, supported gradient families and product safety boundary.
+- `test/css-gradient-parser.test.mjs` covers common gradient families, multi-layer input, round-trip serialization and malformed input.
 - `docs/ASPECT_RATIO_API.md` describes supported inputs and pixel-ratio formatting.
 - `test/aspect-ratio.test.mjs` covers common, coprime, large and invalid dimensions.
 - `docs/AUDIO_WAVEFORM_API.md` documents peak resampling, bar dimensions and limits.

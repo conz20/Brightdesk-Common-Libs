@@ -94,3 +94,16 @@ The adaptation preserves the general normalized-control conversion, X clamping a
 - Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
 
 The adaptation keeps the generic Euclidean greatest-common-divisor reduction while adding strict positive safe-integer validation. It outputs a simplified pixel ratio only; it does not alter dimensions, crop, scale or decode assets.
+
+
+## CSS gradient parser (vendored MIT component)
+
+- Upstream project: `rafaelcaricio/gradient-parser`, tag `v1.2.0`.
+- Immutable upstream commit: `b1f68a1d85444cf25ba4c4fa82af8d0069d55c0e`.
+- Vendored upstream ESM file: `build/esm.mjs` (blob `aadbdaf9812be6bbe75d70d60379adcf3e517173`).
+- ArtCraft discovery path: `frontend/libs/components/video-editor/src/lib/gradients/parser.ts` (blob `bceac28632a497b48f908472d053975ba59b3b5f`), which explicitly attributes its TypeScript adaptation to the same project.
+- Brightdesk wrapper: `src/css-gradient-parser.mjs`.
+- Brightdesk vendored source: `src/vendor/gradient-parser-1.2.0.mjs`.
+- Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
+
+The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
