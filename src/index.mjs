@@ -71,3 +71,5 @@ export {
   stringifyCssGradient,
   MAX_GRADIENT_SOURCE_LENGTH
 } from './css-gradient-parser.mjs';
+
+export { sanitizeFilenameComponent, buildSafeFilename } from './safe-filename.mjs';
