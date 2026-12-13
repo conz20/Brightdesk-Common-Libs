@@ -107,3 +107,14 @@ The adaptation keeps the generic Euclidean greatest-common-divisor reduction whi
 - Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
 
 The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
+
+
+## Framework-neutral debounce helper
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Relevant source: `frontend/libs/components/pagedraw/src/lib/components/ui/SideToolbar.tsx` (blob `211a90e98e7d9136238f0465ceaa14a614f2a4cb`), local `useDebounced` callback/timer pattern.
+- Brightdesk adaptation: `src/debounce.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The Brightdesk utility preserves only the general trailing-debounce behaviour. It removes React hooks and UI dependencies, validates the delay, preserves the latest call arguments and receiver, and adds explicit cancellation, flush and pending-state controls. It does not persist document content or execute background jobs. No upstream UI, product styling or brand identity is included.
