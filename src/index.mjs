@@ -59,3 +59,8 @@ export {
 export {
   splitCubicBezierAtProgress
 } from './motion-curves.mjs';
+
+export {
+  getNormalizedBezierForScalarSegment,
+  getScalarSegmentHandlesFromNormalizedBezier
+} from './motion-curves.mjs';

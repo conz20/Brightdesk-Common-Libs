@@ -72,3 +72,14 @@ The Brightdesk adaptation keeps only max-peak resampling, normalized bar geometr
 - Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
 
 The adaptation includes only finite two-dimensional point interpolation and the de Casteljau q/r/s subdivision steps. It excludes ArtCraft media-time wrappers, UUID creation, animation channel/keyframe CRUD, editor state and timeline integration.
+
+
+## Normalized cubic-Bezier handle bridge
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Relevant source file: `frontend/libs/components/video-editor/src/lib/animation/curve-bridge.ts` (blob `c18103de09284c8d051c17fe26f62e1986d9efc9`).
+- Brightdesk adaptation: `getNormalizedBezierForScalarSegment` and `getScalarSegmentHandlesFromNormalizedBezier` in `src/motion-curves.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The adaptation preserves the general normalized-control conversion, X clamping and flat-segment reference-span behavior. It does not copy media-time rounding, video timeline types, React curve-picker UI or animation channel storage.

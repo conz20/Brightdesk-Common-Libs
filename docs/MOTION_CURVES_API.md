@@ -55,3 +55,13 @@ This is a Brightdesk adaptation of the generic cubic-Bezier math and time-solvin
 The supplied progress is the curve parameter, bounded to 0–1. It is not necessarily the x-coordinate/time fraction for a nonlinear time curve. For a time-based split, call `solveBezierProgressForTime` first and pass its returned parameter to `splitCubicBezierAtProgress`.
 
 This operation preserves the original curve exactly (apart from normal floating-point arithmetic) on both remapped intervals. It only returns control-point geometry; it does not create keyframe records, IDs, media-time objects, animation channels, timelines or editor state.
+
+
+## Normalized curve-editor handle bridge
+
+- `getNormalizedBezierForScalarSegment({ leftKey, rightKey, referenceSpanValue? })` converts key tangent offsets to normalized `[x1, y1, x2, y2]` controls.
+- `getScalarSegmentHandlesFromNormalizedBezier({ leftKey, rightKey, cubicBezier, referenceSpanValue? })` converts those controls back to `{ rightHandle, leftHandle }` offset objects.
+
+The normalized X coordinates are clamped to 0–1; Y coordinates are allowed to overshoot so easing curves can extend beyond endpoint values. If the segment's value span is effectively zero, the functions return `null` unless a non-zero `referenceSpanValue` is supplied to define a vertical scale. Returned handle offsets are floating-point values; a product may quantize them to its own timeline units.
+
+This is a conversion layer for a future curve editor, not the editor itself. Brightdesk products own the controls, key storage, undo/redo, accessibility and persistence.

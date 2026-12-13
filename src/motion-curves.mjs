@@ -209,3 +209,94 @@ export function splitCubicBezierAtProgress({ progress, p0, p1, p2, p3 } = {}) {
     splitPoint
   });
 }
+
+function readSegmentValueSpan(leftValue, rightValue, referenceSpanValue) {
+  const spanValue = rightValue - leftValue;
+  if (Math.abs(spanValue) > 1e-6) return spanValue;
+  if (referenceSpanValue === undefined) return null;
+  const reference = finiteNumber(referenceSpanValue, 'referenceSpanValue');
+  return Math.abs(reference) > 1e-6 ? reference : null;
+}
+
+/**
+ * Converts scalar-key tangent offsets to normalized [x1, y1, x2, y2] Bezier
+ * controls. X controls are clamped to 0–1; Y controls may overshoot.
+ *
+ * A flat value segment returns null unless a non-zero referenceSpanValue is
+ * provided to define the Y-axis scale.
+ */
+export function getNormalizedBezierForScalarSegment({
+  leftKey,
+  rightKey,
+  referenceSpanValue
+} = {}) {
+  const left = readKey(leftKey, 'leftKey');
+  const right = readKey(rightKey, 'rightKey');
+  const spanTime = right.time - left.time;
+  if (spanTime <= 0) return null;
+
+  const effectiveSpanValue = readSegmentValueSpan(left.value, right.value, referenceSpanValue);
+  if (effectiveSpanValue === null) return null;
+
+  const rightHandle = readHandle(
+    left.rightHandle,
+    'leftKey.rightHandle',
+    getDefaultBezierRightHandle({ leftKey: left, rightKey: right })
+  );
+  const leftHandle = readHandle(
+    right.leftHandle,
+    'rightKey.leftHandle',
+    getDefaultBezierLeftHandle({ leftKey: left, rightKey: right })
+  );
+
+  return Object.freeze([
+    Math.max(0, Math.min(1, rightHandle.dt / spanTime)),
+    rightHandle.dv / effectiveSpanValue,
+    Math.max(0, Math.min(1, 1 + leftHandle.dt / spanTime)),
+    1 + leftHandle.dv / effectiveSpanValue
+  ]);
+}
+
+/**
+ * Converts normalized [x1, y1, x2, y2] Bezier controls into scalar-key
+ * tangent offsets. X values are clamped to 0–1; Y values remain unbounded.
+ *
+ * A flat value segment returns null unless a non-zero referenceSpanValue is
+ * provided to define the Y-axis scale. Returned handles are floating-point
+ * offsets; products may quantize them to their own timeline units.
+ */
+export function getScalarSegmentHandlesFromNormalizedBezier({
+  leftKey,
+  rightKey,
+  cubicBezier,
+  referenceSpanValue
+} = {}) {
+  const left = readKey(leftKey, 'leftKey');
+  const right = readKey(rightKey, 'rightKey');
+  const spanTime = right.time - left.time;
+  if (spanTime <= 0) return null;
+
+  if (!Array.isArray(cubicBezier) || cubicBezier.length !== 4) {
+    throw new TypeError('cubicBezier must be an array of four finite numbers.');
+  }
+  const [rawX1, y1, rawX2, y2] = cubicBezier.map((value, index) =>
+    finiteNumber(value, 'cubicBezier[' + index + ']')
+  );
+
+  const effectiveSpanValue = readSegmentValueSpan(left.value, right.value, referenceSpanValue);
+  if (effectiveSpanValue === null) return null;
+
+  const x1 = Math.max(0, Math.min(1, rawX1));
+  const x2 = Math.max(0, Math.min(1, rawX2));
+
+  return Object.freeze({
+    rightHandle: Object.freeze({
+      dt: spanTime * x1,
+      dv: effectiveSpanValue * y1
+    }),
+    leftHandle: Object.freeze({
+      dt: spanTime * (x2 - 1),
+      dv: effectiveSpanValue * (y2 - 1)
+    })
+  });
+}

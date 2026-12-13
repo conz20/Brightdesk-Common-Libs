@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   evaluateCubicBezier,
   evaluateScalarSegment,
+  getNormalizedBezierForScalarSegment,
+  getScalarSegmentHandlesFromNormalizedBezier,
   getDefaultBezierLeftHandle,
   getDefaultBezierRightHandle,
   solveBezierProgressForTime,
@@ -180,4 +182,76 @@ test('rejects out-of-range or non-finite split progress and invalid points', () 
   assert.throws(() => splitCubicBezierAtProgress({ ...points, progress: 1.1 }), /between zero and one/);
   assert.throws(() => splitCubicBezierAtProgress({ ...points, progress: Number.NaN }), /finite number/);
   assert.throws(() => splitCubicBezierAtProgress({ ...points, p2: { x: Number.POSITIVE_INFINITY, y: 0 }, progress: 0.5 }), /finite number/);
+});
+
+
+test('converts default scalar tangent handles to normalized cubic-Bezier controls', () => {
+  const controls = getNormalizedBezierForScalarSegment({ leftKey: left, rightKey: right });
+  assert.ok(Math.abs(controls[0] - 1 / 3) < 1e-12);
+  assert.ok(Math.abs(controls[1] - 1 / 3) < 1e-12);
+  assert.ok(Math.abs(controls[2] - 2 / 3) < 1e-12);
+  assert.ok(Math.abs(controls[3] - 2 / 3) < 1e-12);
+  assert.ok(Object.isFrozen(controls));
+});
+
+test('round-trips custom tangent handles through normalized controls', () => {
+  const leftKey = { time: 0, value: 10, rightHandle: { dt: 20, dv: 45 } };
+  const rightKey = { time: 100, value: 30, leftHandle: { dt: -10, dv: -30 } };
+  const controls = getNormalizedBezierForScalarSegment({ leftKey, rightKey });
+  assert.deepEqual(controls, [0.2, 2.25, 0.9, -0.5]);
+  const handles = getScalarSegmentHandlesFromNormalizedBezier({ leftKey, rightKey, cubicBezier: controls });
+  assert.deepEqual(handles, {
+    rightHandle: { dt: 20, dv: 45 },
+    leftHandle: { dt: -10, dv: -30 }
+  });
+});
+
+test('clamps normalized time handles but preserves Y-axis overshoot', () => {
+  const leftKey = { time: 0, value: 0, rightHandle: { dt: 120, dv: 50 } };
+  const rightKey = { time: 100, value: 20, leftHandle: { dt: 30, dv: -80 } };
+  assert.deepEqual(
+    getNormalizedBezierForScalarSegment({ leftKey, rightKey }),
+    [1, 2.5, 1, -3]
+  );
+  const handles = getScalarSegmentHandlesFromNormalizedBezier({
+    leftKey: { time: 0, value: 0 },
+    rightKey: { time: 100, value: 20 },
+    cubicBezier: [-1, 2.5, 2, -1]
+  });
+  assert.deepEqual(handles, {
+    rightHandle: { dt: 0, dv: 50 },
+    leftHandle: { dt: 0, dv: -40 }
+  });
+});
+
+test('supports flat value segments when a reference value span is supplied', () => {
+  const leftKey = { time: 0, value: 5, rightHandle: { dt: 25, dv: 5 } };
+  const rightKey = { time: 100, value: 5, leftHandle: { dt: -25, dv: -5 } };
+  assert.equal(getNormalizedBezierForScalarSegment({ leftKey, rightKey }), null);
+  const controls = getNormalizedBezierForScalarSegment({
+    leftKey, rightKey, referenceSpanValue: 10
+  });
+  assert.deepEqual(controls, [0.25, 0.5, 0.75, 0.5]);
+  assert.deepEqual(
+    getScalarSegmentHandlesFromNormalizedBezier({
+      leftKey, rightKey, cubicBezier: controls, referenceSpanValue: 10
+    }),
+    { rightHandle: { dt: 25, dv: 5 }, leftHandle: { dt: -25, dv: -5 } }
+  );
+});
+
+test('returns null for zero or reversed time spans and rejects malformed controls', () => {
+  const zeroSpan = { time: 0, value: 0 };
+  assert.equal(getNormalizedBezierForScalarSegment({ leftKey: zeroSpan, rightKey: zeroSpan }), null);
+  assert.equal(getScalarSegmentHandlesFromNormalizedBezier({
+    leftKey: { time: 10, value: 0 },
+    rightKey: { time: 0, value: 1 },
+    cubicBezier: [0.2, 0.2, 0.8, 0.8]
+  }), null);
+  assert.throws(() => getScalarSegmentHandlesFromNormalizedBezier({
+    leftKey: left, rightKey: right, cubicBezier: [0.2, 0.3, 0.7]
+  }), /four finite numbers/);
+  assert.throws(() => getScalarSegmentHandlesFromNormalizedBezier({
+    leftKey: left, rightKey: right, cubicBezier: [0.2, Number.NaN, 0.7, 0.8]
+  }), /finite number/);
 });
