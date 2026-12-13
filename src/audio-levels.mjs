@@ -33,7 +33,11 @@ function resolveGainRange(options = {}) {
   }
   const minGain = 10 ** (minDb / 20);
   const maxGain = 10 ** (maxDb / 20);
-  return { minDb, maxDb, curveExponent, minGain, maxGain, gainRange: maxGain - minGain };
+  const gainRange = maxGain - minGain;
+  if (!Number.isFinite(minGain) || minGain <= 0 || !Number.isFinite(maxGain) || !Number.isFinite(gainRange) || gainRange <= 0) {
+    throw new RangeError('dB range must produce finite positive gain values.');
+  }
+  return { minDb, maxDb, curveExponent, minGain, maxGain, gainRange };
 }
 
 function clamp(value, minimum, maximum) {
