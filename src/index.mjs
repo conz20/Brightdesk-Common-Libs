@@ -41,3 +41,11 @@ export {
   createStarPath,
   createShapePath
 } from './shape-geometry.mjs';
+
+export {
+  evaluateCubicBezier,
+  getDefaultBezierLeftHandle,
+  getDefaultBezierRightHandle,
+  solveBezierProgressForTime,
+  evaluateScalarSegment
+} from './motion-curves.mjs';

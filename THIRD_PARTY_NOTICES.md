@@ -37,3 +37,14 @@ Retain this notice and the accompanying MIT licence text in source distributions
 - Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
 
 The Brightdesk module adapts only shape-geometry concepts: bounded rectangle and ellipse paths, regular polygon/star vertex construction and rounded polygon corners. It replaces the source editor's React parameter definitions, Canvas Path2D renderer, fill/stroke state, theme and graphic registry with pure SVG path output. No upstream product UI, branding or editor state is copied. The owning Brightdesk product supplies its own accessible shape controls, serialization, rendering and undo/redo integration.
+
+
+## Cubic-Bezier motion and scalar interpolation helpers
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Relevant source file: `frontend/libs/components/video-editor/src/lib/animation/bezier.ts` (blob `12fab4bad4fa983a7e1f1c02ce3cce11cb805e78`).
+- Brightdesk adaptation: `src/motion-curves.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The adaptation keeps only cubic scalar evaluation, default one-third tangent handles, bounded time-to-progress solving and scalar step/linear/Bezier interpolation. It does not include the upstream video timeline, media-time WASM, editor keyframe CRUD, React state, playback system or any hosted/provider service.

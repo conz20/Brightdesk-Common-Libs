@@ -1,0 +1,48 @@
+# Motion curves API
+
+Brightdesk Common Libraries provides pure scalar interpolation helpers for products that need to animate numeric properties. It does not own animation timelines, frames, slides, document objects, clocks, rendering or UI state.
+
+## Exports
+
+Import from `brightdesk-common-libs/motion-curves` or the package root:
+
+- `evaluateCubicBezier({ progress, p0, p1, p2, p3 })`
+- `getDefaultBezierRightHandle({ leftKey, rightKey })`
+- `getDefaultBezierLeftHandle({ leftKey, rightKey })`
+- `solveBezierProgressForTime({ time, leftKey, rightKey, iterations? })`
+- `evaluateScalarSegment({ time, leftKey, rightKey, mode? })`
+
+A key contains finite numeric `time` and `value` values. Optional cubic handles are `{ dt, dv }` offsets: the left key may include `rightHandle`; the right key may include `leftHandle`.
+
+## Behavior and limits
+
+- Supported scalar modes are `step`, `linear` and `bezier`; the default is `linear`.
+- `step` holds the left key's value until the right key time.
+- `linear` interpolates directly between numeric endpoint values.
+- `bezier` solves the time-coordinate curve using bounded bisection, then evaluates the value-coordinate curve.
+- Missing handles use the default one-third tangents from the endpoint pair.
+- Time-handle offsets are clamped to the segment interval to keep the time curve monotonic.
+- Time outside the segment returns the nearest endpoint value.
+- Solver iterations default to 24 and are restricted to 1–64.
+- Inputs are read without mutation. Non-finite values, unsupported modes and non-increasing key times are rejected.
+
+## Example
+
+```js
+import { evaluateScalarSegment } from 'brightdesk-common-libs/motion-curves';
+
+const opacity = evaluateScalarSegment({
+  time: 350,
+  leftKey: { time: 0, value: 0 },
+  rightKey: { time: 700, value: 1 },
+  mode: 'bezier'
+});
+```
+
+## Product ownership
+
+Decks may use these helpers as the scalar interpolation layer for future slide-object animation. The product must own its timeline, keyframe records, presentation clock, object model, transitions, user controls, accessibility and undo/redo. Pages and other products may use the same math for appropriate numeric properties; no integration is asserted by this shared-library addition.
+
+## Source and licence
+
+This is a Brightdesk adaptation of the generic cubic-Bezier math and time-solving approach from the MIT-licensed source file recorded in `THIRD_PARTY_NOTICES.md`. Video editor state, WASM media-time helpers, keyframe management and product UI were not copied.

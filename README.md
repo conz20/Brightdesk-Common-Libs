@@ -9,6 +9,9 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
 - `src/email-contract.mjs` defines the versioned, provider-neutral email sender, capability, draft, confirmation, batch and delivery-result contracts with pure validation helpers. It contains no provider connection, credentials, network transport or Electron dependency.
 - `src/shape-geometry.mjs` creates bounded SVG path geometry for rectangles, ellipses, regular polygons and stars; it is UI- and renderer-independent.
+- `src/motion-curves.mjs` evaluates bounded linear, step and cubic-Bezier scalar segments for renderer-independent motion and presentation animation.
+- `docs/MOTION_CURVES_API.md` documents curve solving, limits and use from product-owned animation systems.
+- `test/motion-curves.test.mjs` covers endpoint, interpolation, custom-tangent, clamping and invalid-input behavior.
 - `docs/SHAPE_GEOMETRY_API.md` documents supported parameters, bounds and product integration ownership.
 - `test/shape-geometry.test.mjs` covers shape paths, bounds, parameter limits and invalid inputs.
 - `src/index.mjs` exports the public module surface.

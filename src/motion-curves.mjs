@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: MIT
+//
+// Brightdesk-owned, framework-neutral scalar interpolation helpers. The
+// cubic-Bezier evaluation and time-solving approach is adapted from an
+// upstream editor's generic curve helpers. Attribution and the selected MIT
+// licence are recorded in THIRD_PARTY_NOTICES.md.
+
+const DEFAULT_SOLVE_ITERATIONS = 24;
+const MAX_SOLVE_ITERATIONS = 64;
+
+function finiteNumber(value, name) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`${name} must be a finite number.`);
+  }
+  return value;
+}
+
+function readKey(key, name) {
+  if (!key || typeof key !== 'object' || Array.isArray(key)) {
+    throw new TypeError(`${name} must be an object with finite time and value properties.`);
+  }
+  return {
+    time: finiteNumber(key.time, `${name}.time`),
+    value: finiteNumber(key.value, `${name}.value`),
+    leftHandle: key.leftHandle,
+    rightHandle: key.rightHandle
+  };
+}
+
+function readHandle(handle, name, fallback) {
+  if (handle === undefined || handle === null) return fallback;
+  if (!handle || typeof handle !== 'object' || Array.isArray(handle)) {
+    throw new TypeError(`${name} must be an object containing finite dt and dv values.`);
+  }
+  return {
+    dt: finiteNumber(handle.dt, `${name}.dt`),
+    dv: finiteNumber(handle.dv, `${name}.dv`)
+  };
+}
+
+/** Evaluates one scalar coordinate on a cubic Bezier curve at progress 0–1. */
+export function evaluateCubicBezier({ progress, p0, p1, p2, p3 } = {}) {
+  const t = Math.max(0, Math.min(1, finiteNumber(progress, 'progress')));
+  const start = finiteNumber(p0, 'p0');
+  const control1 = finiteNumber(p1, 'p1');
+  const control2 = finiteNumber(p2, 'p2');
+  const end = finiteNumber(p3, 'p3');
+  const inverse = 1 - t;
+  return inverse ** 3 * start
+    + 3 * inverse ** 2 * t * control1
+    + 3 * inverse * t ** 2 * control2
+    + t ** 3 * end;
+}
+
+/** Returns the default outgoing one-third tangent handle for a key pair. */
+export function getDefaultBezierRightHandle({ leftKey, rightKey } = {}) {
+  const left = readKey(leftKey, 'leftKey');
+  const right = readKey(rightKey, 'rightKey');
+  const span = right.time - left.time;
+  if (span <= 0) throw new RangeError('rightKey.time must be greater than leftKey.time.');
+  return Object.freeze({ dt: span / 3, dv: (right.value - left.value) / 3 });
+}
+
+/** Returns the default incoming one-third tangent handle for a key pair. */
+export function getDefaultBezierLeftHandle({ leftKey, rightKey } = {}) {
+  const left = readKey(leftKey, 'leftKey');
+  const right = readKey(rightKey, 'rightKey');
+  const span = right.time - left.time;
+  if (span <= 0) throw new RangeError('rightKey.time must be greater than leftKey.time.');
+  return Object.freeze({ dt: -span / 3, dv: -(right.value - left.value) / 3 });
+}
+
+/**
+ * Finds the cubic Bezier parameter whose x-coordinate corresponds to `time`.
+ * Time handles are clamped into the segment so the x-coordinate remains
+ * monotonic. A bounded bisection avoids Newton-step divergence at flat slopes.
+ */
+export function solveBezierProgressForTime({ time, leftKey, rightKey, iterations = DEFAULT_SOLVE_ITERATIONS } = {}) {
+  const targetTime = finiteNumber(time, 'time');
+  const left = readKey(leftKey, 'leftKey');
+  const right = readKey(rightKey, 'rightKey');
+  const span = right.time - left.time;
+  if (span <= 0) throw new RangeError('rightKey.time must be greater than leftKey.time.');
+  if (!Number.isInteger(iterations) || iterations < 1 || iterations > MAX_SOLVE_ITERATIONS) {
+    throw new RangeError(`iterations must be an integer from 1 to ${MAX_SOLVE_ITERATIONS}.`);
+  }
+  if (targetTime <= left.time) return 0;
+  if (targetTime >= right.time) return 1;
+
+  const rightHandle = readHandle(
+    left.rightHandle,
+    'leftKey.rightHandle',
+    getDefaultBezierRightHandle({ leftKey: left, rightKey: right })
+  );
+  const leftHandle = readHandle(
+    right.leftHandle,
+    'rightKey.leftHandle',
+    getDefaultBezierLeftHandle({ leftKey: left, rightKey: right })
+  );
+  const p0 = left.time;
+  const p1 = left.time + Math.max(0, Math.min(span, rightHandle.dt));
+  const p2 = right.time + Math.max(-span, Math.min(0, leftHandle.dt));
+  const p3 = right.time;
+
+  let lower = 0;
+  let upper = 1;
+  for (let index = 0; index < iterations; index += 1) {
+    const middle = (lower + upper) / 2;
+    const estimate = evaluateCubicBezier({ progress: middle, p0, p1, p2, p3 });
+    if (estimate < targetTime) lower = middle;
+    else upper = middle;
+  }
+  return (lower + upper) / 2;
+}
+
+/**
+ * Evaluates one scalar segment using step, linear or cubic-Bezier interpolation.
+ * Times outside the segment return the nearest endpoint value. The function
+ * reads but never mutates either key.
+ */
+export function evaluateScalarSegment({ time, leftKey, rightKey, mode = 'linear' } = {}) {
+  const currentTime = finiteNumber(time, 'time');
+  const left = readKey(leftKey, 'leftKey');
+  const right = readKey(rightKey, 'rightKey');
+  if (right.time <= left.time) throw new RangeError('rightKey.time must be greater than leftKey.time.');
+  if (!['step', 'linear', 'bezier'].includes(mode)) {
+    throw new RangeError(`Unsupported interpolation mode: ${String(mode)}.`);
+  }
+  if (currentTime <= left.time) return left.value;
+  if (currentTime >= right.time) return right.value;
+  if (mode === 'step') return left.value;
+
+  const span = right.time - left.time;
+  if (mode === 'linear') {
+    const progress = (currentTime - left.time) / span;
+    return left.value + (right.value - left.value) * progress;
+  }
+
+  const progress = solveBezierProgressForTime({ time: currentTime, leftKey: left, rightKey: right });
+  const rightHandle = readHandle(
+    left.rightHandle,
+    'leftKey.rightHandle',
+    getDefaultBezierRightHandle({ leftKey: left, rightKey: right })
+  );
+  const leftHandle = readHandle(
+    right.leftHandle,
+    'rightKey.leftHandle',
+    getDefaultBezierLeftHandle({ leftKey: left, rightKey: right })
+  );
+  return evaluateCubicBezier({
+    progress,
+    p0: left.value,
+    p1: left.value + rightHandle.dv,
+    p2: right.value + leftHandle.dv,
+    p3: right.value
+  });
+}
