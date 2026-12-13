@@ -10,11 +10,13 @@
   "exports": {
     ".": "./src/index.mjs",
     "./json-storage": "./src/json-storage.mjs",
-    "./email-contract": "./src/email-contract.mjs"
+    "./email-contract": "./src/email-contract.mjs",
+    "./keyboard-shortcuts": "./src/keyboard-shortcuts.mjs",
+    "./audio-playback-controller": "./src/audio-playback-controller.mjs"
   },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
-    "check": "node --check src/json-storage.mjs && node --check src/email-contract.mjs && node --check src/index.mjs",
+    "check": "node --check src/json-storage.mjs && node --check src/email-contract.mjs && node --check src/keyboard-shortcuts.mjs && node --check src/audio-playback-controller.mjs && node --check src/index.mjs",
     "test": "node --test"
   }
 }
