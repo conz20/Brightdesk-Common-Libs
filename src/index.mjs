@@ -32,3 +32,5 @@ export {
   requestAudioPlayback,
   notifyAudioStopped
 } from './audio-playback-controller.mjs';
+
+export { BatchCommand, CommandHistory } from './command-history.mjs';

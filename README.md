@@ -8,6 +8,9 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 
 - `src/json-storage.mjs` provides JSON-compatible cloning, versioned JSON reads from a storage adapter and JSON writes.
 - `src/email-contract.mjs` defines the versioned, provider-neutral email sender, capability, draft, confirmation, batch and delivery-result contracts with pure validation helpers. It contains no provider connection, credentials, network transport or Electron dependency.
+- `src/command-history.mjs` provides bounded in-memory `CommandHistory` and rollback-aware `BatchCommand` primitives for synchronous edits.
+- `docs/COMMAND_HISTORY_API.md` defines the API, transaction behaviour, safety limits and product integration boundary.
+- `test/command-history.test.mjs` covers history branching, limits, failure handling, grouped edits and rollback.
 - `src/index.mjs` exports the public module surface.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
@@ -40,6 +43,10 @@ The browser-compatible classic-script entry is `src/browser/json-storage.js`. Pr
 Brightdesk Pages, Sheets, Decks, Notes, Database and Forms now call the shared JSON storage API from their renderer code. Each product packages a checked-in copy of `src/browser/json-storage.js`, verifies the exact upstream Git blob SHA, and has a consumer test covering the local script load order and storage-key behavior.
 
 This is source-level and test-backed adoption through local vendoring, not a published npm dependency. The library remains private and unpublished. The remaining product (Lists) is not yet claimed as a consumer; its integration is awaiting successful exact-head CI and merge.
+
+## Command history boundary
+
+The command-history helper is a shared foundation, not an automatic change to any product. It stores command objects in bounded memory and is intended for synchronous document/presentation edits. It does not replace product snapshots, persistence, autosave or recovery. Sheets retains its current snapshot-history implementation until a separate migration is reviewed and tested.
 
 ## Compatibility policy
 

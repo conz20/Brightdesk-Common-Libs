@@ -173,3 +173,20 @@ test('batch command requires at least one valid command', () => {
   assert.throws(() => new BatchCommand([]), /at least one/);
   assert.throws(() => new BatchCommand([{}]), /execute\(\)/);
 });
+
+ 
+test('batch undo restores completed child undos if a later undo fails', () => {
+  const log = [];
+  const batch = new BatchCommand([
+    command({ label: 'first', log, failUndo: true }),
+    command({ label: 'second', log }),
+    command({ label: 'third', log })
+  ]);
+  batch.execute();
+  assert.throws(() => batch.undo(), /undo failed: first/);
+  assert.deepEqual(log, [
+    'execute:first', 'execute:second', 'execute:third',
+    'undo:third', 'undo:second', 'undo:first',
+    'execute:second', 'execute:third'
+  ]);
+});

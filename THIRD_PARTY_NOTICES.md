@@ -22,3 +22,16 @@ The upstream project is not a Brightdesk product or runtime dependency. No upstr
 ## Brightdesk release handling
 
 Retain this notice and the accompanying MIT licence text in source distributions and release materials that include these adapted files. Do not treat the MIT licence as a grant to use upstream trademarks, provider logos or separately licensed third-party assets.
+
+## Reusable command, undo and redo patterns
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Relevant source files:
+  - `frontend/libs/components/video-editor/src/lib/commands/base-command.ts` (blob `bb93e8c49c517e3fd5476e083301bdf2c8bc02a3`)
+  - `frontend/libs/components/video-editor/src/lib/commands/batch-command.ts` (blob `91400dee17eda160937bc8080f8830b8c4b66f9c`)
+  - `frontend/libs/components/video-editor/src/lib/core/managers/commands.ts` (blob `9e9c85c5843132f2015525ab22f78abc643c7680`)
+- Brightdesk adaptation: `src/command-history.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The adapted module provides a bounded in-memory command history and grouped synchronous commands. It keeps editor-specific selection snapshots, ripple behavior, timeline models, React/Zustand state and provider features out of Common Libraries. Its batch implementation adds failure rollback and aggregate error reporting. Commands must be reversible, exception-atomic, synchronous in-memory edits; asynchronous file, network, print, dictation and background work belongs outside this history.
