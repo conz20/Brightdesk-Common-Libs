@@ -14,3 +14,21 @@ export {
   validateEmailDraft,
   validateSendConfirmation
 } from './email-contract.mjs';
+export {
+  bindingMatchesEvent,
+  bindingFromEvent,
+  bindingsEqual,
+  bindingKey,
+  isEventFromEditableElement,
+  resolveBindings,
+  findBindingConflicts,
+  formatBindingTokens,
+  formatBinding,
+  formatBindings
+} from './keyboard-shortcuts.mjs';
+export {
+  registerAudioPlayer,
+  unregisterAudioPlayer,
+  requestAudioPlayback,
+  notifyAudioStopped
+} from './audio-playback-controller.mjs';
