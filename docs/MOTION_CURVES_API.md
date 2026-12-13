@@ -65,3 +65,10 @@ This operation preserves the original curve exactly (apart from normal floating-
 The normalized X coordinates are clamped to 0–1; Y coordinates are allowed to overshoot so easing curves can extend beyond endpoint values. If the segment's value span is effectively zero, the functions return `null` unless a non-zero `referenceSpanValue` is supplied to define a vertical scale. Returned handle offsets are floating-point values; a product may quantize them to its own timeline units.
 
 This is a conversion layer for a future curve editor, not the editor itself. Brightdesk products own the controls, key storage, undo/redo, accessibility and persistence.
+
+
+## Normalized curve-editor handle conversion
+
+The helper pair `getNormalizedBezierForScalarSegment` and `getScalarSegmentHandlesFromNormalizedBezier` converts between absolute key tangent offsets (`dt`/`dv`) and normalized cubic controls `[x1, y1, x2, y2]`. X controls are clamped to 0–1; Y controls may overshoot the endpoint value range.
+
+A flat segment (equal endpoint values) has no meaningful normalized Y scale and returns `null` unless the caller supplies a non-zero `referenceSpanValue`. The conversion returns floating-point time offsets; a product can quantize them to its own time unit. This is data conversion only, not a visual curve picker.
