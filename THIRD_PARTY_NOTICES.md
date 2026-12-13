@@ -107,3 +107,13 @@ The adaptation keeps the generic Euclidean greatest-common-divisor reduction whi
 - Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
 
 The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
+
+
+## Command history and grouped-command pattern
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Brightdesk adaptation: `src/command-history.mjs` (`CommandHistory` and `BatchCommand`).
+- The generic command and batch-rollback pattern is adapted from the MIT-licensed upstream editor implementation. The selected MIT copyright and licence text are retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+Only framework-neutral synchronous edit history and grouped command rollback are adapted. The source application's timeline, ripple editing, selection manager, React/Zustand state, UI and remote services are excluded. Commands must not perform filesystem, network, print, audio, microphone or other asynchronous operations; products retain their own persistence and document models.
