@@ -83,3 +83,14 @@ The adaptation includes only finite two-dimensional point interpolation and the 
 - Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
 
 The adaptation preserves the general normalized-control conversion, X clamping and flat-segment reference-span behavior. It does not copy media-time rounding, video timeline types, React curve-picker UI or animation channel storage.
+
+
+## Aspect-ratio formatting helper
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Relevant source file: `frontend/libs/components/video-editor/src/lib/utils/geometry.ts` (blob `d97a8a8455808d79cfb36e9b7df0d8d9e7f58aca`).
+- Brightdesk adaptation: `src/aspect-ratio.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The adaptation keeps the generic Euclidean greatest-common-divisor reduction while adding strict positive safe-integer validation. It outputs a simplified pixel ratio only; it does not alter dimensions, crop, scale or decode assets.

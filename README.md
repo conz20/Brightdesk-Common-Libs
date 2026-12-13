@@ -11,6 +11,9 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `src/shape-geometry.mjs` creates bounded SVG path geometry for rectangles, ellipses, regular polygons and stars; it is UI- and renderer-independent.
 - `src/motion-curves.mjs` evaluates bounded linear, step and cubic-Bezier scalar segments, splits curves exactly, and converts between tangent handles and normalized curve-editor controls.
 - `src/audio-waveform.mjs` converts local normalized audio peaks into bounded waveform bars and playback-progress geometry.
+- `src/aspect-ratio.mjs` reduces positive integer pixel dimensions into a simple width:height ratio.
+- `docs/ASPECT_RATIO_API.md` describes supported inputs and pixel-ratio formatting.
+- `test/aspect-ratio.test.mjs` covers common, coprime, large and invalid dimensions.
 - `docs/AUDIO_WAVEFORM_API.md` documents peak resampling, bar dimensions and limits.
 - `test/audio-waveform.test.mjs` covers peak reduction, geometry bounds, progress and malformed input.
 - `docs/MOTION_CURVES_API.md` documents curve solving, limits and use from product-owned animation systems.

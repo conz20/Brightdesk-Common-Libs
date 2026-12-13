@@ -64,3 +64,4 @@ export {
   getNormalizedBezierForScalarSegment,
   getScalarSegmentHandlesFromNormalizedBezier
 } from './motion-curves.mjs';
+export { dimensionToAspectRatio } from './aspect-ratio.mjs';
