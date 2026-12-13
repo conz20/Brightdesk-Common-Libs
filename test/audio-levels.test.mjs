@@ -72,6 +72,7 @@ test('supports a custom waveform display floor and curve', () => {
 test('rejects invalid dB ranges, exponents and non-finite inputs', () => {
   assert.throws(() => decibelsToLinearGain(NaN), /finite/i);
   assert.throws(() => decibelsToLinearGain(0, { minDb: 10, maxDb: 10 }), /range/i);
+  assert.throws(() => decibelsToLinearGain(0, { minDb: -1e308, maxDb: 1e308 }), /finite positive gain/i);
   assert.throws(() => linearGainToDecibels(-1), /gain/i);
   assert.throws(() => decibelsToSliderPosition(Infinity), /finite/i);
   assert.throws(() => sliderPositionToDecibels(50, { curveExponent: 0 }), /exponent/i);
