@@ -61,3 +61,14 @@ The adaptation keeps only cubic scalar evaluation, default one-third tangent han
 - Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
 
 The Brightdesk adaptation keeps only max-peak resampling, normalized bar geometry, played/unplayed flags and elapsed-time formatting. It accepts already-decoded local peak arrays. It does not download audio, decode audio files, create playback devices, seek tracks, use remote URLs, render an egui widget or import ArtCraft theme/icons/UI. The caller owns decoding, storage, playback, UI and accessibility.
+
+
+## de Casteljau cubic-curve subdivision
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Relevant source file: `frontend/libs/components/video-editor/src/lib/animation/keyframes.ts` (blob `7cac75e0cb3bde3fa1bf92f00c1336645cf981bf`).
+- Brightdesk adaptation: `splitCubicBezierAtProgress` in `src/motion-curves.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The adaptation includes only finite two-dimensional point interpolation and the de Casteljau q/r/s subdivision steps. It excludes ArtCraft media-time wrappers, UUID creation, animation channel/keyframe CRUD, editor state and timeline integration.

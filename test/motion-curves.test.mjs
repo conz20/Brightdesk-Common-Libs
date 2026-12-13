@@ -5,7 +5,8 @@ import {
   evaluateScalarSegment,
   getDefaultBezierLeftHandle,
   getDefaultBezierRightHandle,
-  solveBezierProgressForTime
+  solveBezierProgressForTime,
+  splitCubicBezierAtProgress
 } from '../src/motion-curves.mjs';
 
 const left = Object.freeze({ time: 0, value: 0 });
@@ -95,4 +96,88 @@ test('rejects invalid key order, modes, values and non-finite time', () => {
 
 test('bounds solver iterations to avoid unbounded work', () => {
   assert.throws(() => solveBezierProgressForTime({ time: 50, leftKey: left, rightKey: right, iterations: 1000 }), /iterations/);
+});
+
+
+test('splits a cubic Bezier curve at both endpoints without changing its trace', () => {
+  const points = {
+    p0: { x: 0, y: 2 },
+    p1: { x: 10, y: 30 },
+    p2: { x: 80, y: -10 },
+    p3: { x: 100, y: 50 }
+  };
+  const atStart = splitCubicBezierAtProgress({ ...points, progress: 0 });
+  const atEnd = splitCubicBezierAtProgress({ ...points, progress: 1 });
+  assert.deepEqual(atStart.left, [points.p0, points.p0, points.p0, points.p0]);
+  assert.deepEqual(atStart.right, [points.p0, points.p1, points.p2, points.p3]);
+  assert.deepEqual(atEnd.left, [points.p0, points.p1, points.p2, points.p3]);
+  assert.deepEqual(atEnd.right, [points.p3, points.p3, points.p3, points.p3]);
+});
+
+test('de Casteljau halves reproduce the original curve on each remapped interval', () => {
+  const original = {
+    p0: { x: 0, y: 0 },
+    p1: { x: 25, y: 80 },
+    p2: { x: 75, y: -20 },
+    p3: { x: 100, y: 40 }
+  };
+  const splitProgress = 0.37;
+  const split = splitCubicBezierAtProgress({ ...original, progress: splitProgress });
+  const evaluatePoint = (points, progress) => ({
+    x: evaluateCubicBezier({
+      progress,
+      p0: points[0].x, p1: points[1].x, p2: points[2].x, p3: points[3].x
+    }),
+    y: evaluateCubicBezier({
+      progress,
+      p0: points[0].y, p1: points[1].y, p2: points[2].y, p3: points[3].y
+    })
+  });
+  for (const localProgress of [0, 0.2, 0.5, 0.8, 1]) {
+    const leftExpected = evaluatePoint(
+      [original.p0, original.p1, original.p2, original.p3],
+      localProgress * splitProgress
+    );
+    const leftActual = evaluatePoint(split.left, localProgress);
+    assert.ok(Math.abs(leftExpected.x - leftActual.x) < 1e-9);
+    assert.ok(Math.abs(leftExpected.y - leftActual.y) < 1e-9);
+
+    const rightExpected = evaluatePoint(
+      [original.p0, original.p1, original.p2, original.p3],
+      splitProgress + localProgress * (1 - splitProgress)
+    );
+    const rightActual = evaluatePoint(split.right, localProgress);
+    assert.ok(Math.abs(rightExpected.x - rightActual.x) < 1e-9);
+    assert.ok(Math.abs(rightExpected.y - rightActual.y) < 1e-9);
+  }
+});
+
+test('returns frozen curve halves and does not mutate control points', () => {
+  const points = {
+    p0: Object.freeze({ x: 1, y: 2 }),
+    p1: Object.freeze({ x: 3, y: 4 }),
+    p2: Object.freeze({ x: 5, y: 6 }),
+    p3: Object.freeze({ x: 7, y: 8 })
+  };
+  const before = JSON.stringify(points);
+  const split = splitCubicBezierAtProgress({ ...points, progress: 0.4 });
+  assert.ok(Object.isFrozen(split));
+  assert.ok(Object.isFrozen(split.left));
+  assert.ok(Object.isFrozen(split.right));
+  assert.ok(split.left.every(Object.isFrozen));
+  assert.ok(split.right.every(Object.isFrozen));
+  assert.equal(JSON.stringify(points), before);
+});
+
+test('rejects out-of-range or non-finite split progress and invalid points', () => {
+  const points = {
+    p0: { x: 0, y: 0 },
+    p1: { x: 1, y: 2 },
+    p2: { x: 3, y: 2 },
+    p3: { x: 4, y: 0 }
+  };
+  assert.throws(() => splitCubicBezierAtProgress({ ...points, progress: -0.1 }), /between zero and one/);
+  assert.throws(() => splitCubicBezierAtProgress({ ...points, progress: 1.1 }), /between zero and one/);
+  assert.throws(() => splitCubicBezierAtProgress({ ...points, progress: Number.NaN }), /finite number/);
+  assert.throws(() => splitCubicBezierAtProgress({ ...points, p2: { x: Number.POSITIVE_INFINITY, y: 0 }, progress: 0.5 }), /finite number/);
 });

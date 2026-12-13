@@ -46,3 +46,12 @@ Decks may use these helpers as the scalar interpolation layer for future slide-o
 ## Source and licence
 
 This is a Brightdesk adaptation of the generic cubic-Bezier math and time-solving approach from the MIT-licensed source file recorded in `THIRD_PARTY_NOTICES.md`. Video editor state, WASM media-time helpers, keyframe management and product UI were not copied.
+
+
+## Exact cubic curve subdivision
+
+`splitCubicBezierAtProgress({ progress, p0, p1, p2, p3 })` splits a two-dimensional cubic Bezier curve into left and right cubic segments using de Casteljau subdivision. Each control point is an `{ x, y }` object. The return value contains frozen `left` and `right` four-point arrays plus the shared `splitPoint`.
+
+The supplied progress is the curve parameter, bounded to 0–1. It is not necessarily the x-coordinate/time fraction for a nonlinear time curve. For a time-based split, call `solveBezierProgressForTime` first and pass its returned parameter to `splitCubicBezierAtProgress`.
+
+This operation preserves the original curve exactly (apart from normal floating-point arithmetic) on both remapped intervals. It only returns control-point geometry; it does not create keyframe records, IDs, media-time objects, animation channels, timelines or editor state.

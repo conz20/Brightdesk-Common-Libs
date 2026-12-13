@@ -55,3 +55,7 @@ export {
   createWaveformBars,
   formatAudioTime
 } from './audio-waveform.mjs';
+
+export {
+  splitCubicBezierAtProgress
+} from './motion-curves.mjs';

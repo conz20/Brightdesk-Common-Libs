@@ -155,3 +155,57 @@ export function evaluateScalarSegment({ time, leftKey, rightKey, mode = 'linear'
     p3: right.value
   });
 }
+
+function readBezierPoint(point, name) {
+  if (!point || typeof point !== 'object' || Array.isArray(point)) {
+    throw new TypeError(name + ' must be an object containing finite x and y values.');
+  }
+  return {
+    x: finiteNumber(point.x, name + '.x'),
+    y: finiteNumber(point.y, name + '.y')
+  };
+}
+
+function lerpBezierPoint(left, right, progress) {
+  return {
+    x: left.x + (right.x - left.x) * progress,
+    y: left.y + (right.y - left.y) * progress
+  };
+}
+
+/**
+ * Splits a two-dimensional cubic Bezier curve into two exactly equivalent
+ * cubic segments using de Casteljau subdivision.
+ *
+ * The returned left and right control-point arrays are frozen. The split
+ * parameter must be between zero and one; it is a curve parameter, not the
+ * x-coordinate/time value. Call solveBezierProgressForTime first when the
+ * desired split is expressed as a time coordinate.
+ */
+export function splitCubicBezierAtProgress({ progress, p0, p1, p2, p3 } = {}) {
+  const t = finiteNumber(progress, 'progress');
+  if (t < 0 || t > 1) {
+    throw new RangeError('progress must be between zero and one.');
+  }
+
+  const start = readBezierPoint(p0, 'p0');
+  const control1 = readBezierPoint(p1, 'p1');
+  const control2 = readBezierPoint(p2, 'p2');
+  const end = readBezierPoint(p3, 'p3');
+
+  const q0 = lerpBezierPoint(start, control1, t);
+  const q1 = lerpBezierPoint(control1, control2, t);
+  const q2 = lerpBezierPoint(control2, end, t);
+  const r0 = lerpBezierPoint(q0, q1, t);
+  const r1 = lerpBezierPoint(q1, q2, t);
+  const splitPoint = lerpBezierPoint(r0, r1, t);
+
+  const left = [start, q0, r0, splitPoint].map(point => Object.freeze(point));
+  const right = [splitPoint, r1, q2, end].map(point => Object.freeze(point));
+
+  return Object.freeze({
+    left: Object.freeze(left),
+    right: Object.freeze(right),
+    splitPoint
+  });
+}
