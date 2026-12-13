@@ -11,7 +11,7 @@ const MAX_DIMENSION = 1_000_000;
 
 function finite(value, name) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new TypeError(`${name} must be a finite number.`);
+    throw new TypeError(name + ' must be a finite number.');
   }
   return value;
 }
@@ -19,28 +19,30 @@ function finite(value, name) {
 function positiveDimension(value, name) {
   finite(value, name);
   if (value <= 0 || value > MAX_DIMENSION) {
-    throw new RangeError(`${name} must be greater than zero and no greater than ${MAX_DIMENSION}.`);
+    throw new RangeError(name + ' must be greater than zero and no greater than ' + MAX_DIMENSION + '.');
   }
   return value;
 }
 
 function normalizePeaks(peaks) {
-  if (!Array.isArray(peaks)) throw new TypeError('peaks must be an array of finite numbers.');
-  if (peaks.length > MAX_INPUT_PEAKS) {
-    throw new RangeError(`peaks must not exceed ${MAX_INPUT_PEAKS} entries.`);
+  if (!Array.isArray(peaks)) {
+    throw new TypeError('peaks must be an array of finite numbers.');
   }
-  return peaks.map((value, index) => Math.max(0, Math.min(1, finite(value, `peaks[${index}]`))));
+  if (peaks.length > MAX_INPUT_PEAKS) {
+    throw new RangeError('peaks must not exceed ' + MAX_INPUT_PEAKS + ' entries.');
+  }
+  return peaks.map((value, index) => Math.max(0, Math.min(1, finite(value, 'peaks[' + index + ']'))));
 }
 
 /**
- * Reduces or stretches a normalized peak envelope to exactly `count` values.
- * Downsampling preserves the loudest peac in each bucket; upsampling repeats
+ * Reduces or stretches a normalized peak envelope to exactly count values.
+ * Downsampling preserves the loudest peak in each bucket; upsampling repeats
  * the source bucket so short envelopes remain stable and do not invent detail.
  */
 export function resampleWaveformPeaks(peaks, count) {
   const values = normalizePeaks(peaks);
   if (!Number.isInteger(count) || count < 0 || count > MAX_OUTPUT_BARS) {
-    throw new RangeError(`count must be an integer from 0 to ${MAX_OUTPUT_BARS}.`);
+    throw new RangeError('count must be an integer from 0 to ' + MAX_OUTPUT_BARS + '.');
   }
   if (count === 0) return [];
   if (values.length === 0) return Array(count).fill(0);
@@ -62,8 +64,8 @@ export function resampleWaveformPeaks(peaks, count) {
 /**
  * Creates centered waveform-bar rectangles from local peak values.
  * Coordinates are relative to the top-left of the requested drawing area.
- * `progress` is a playback fraction from 0 to 1 and only marks which bars are
- * played; the caller owns the actual player, progress clock and SVG/canvas UI.
+ * Progress is a playback fraction from 0 to 1 and only marks which bars are
+ * played; the caller owns the actual player, progress clock and UI.
  */
 export function createWaveformBars({
   peaks,
@@ -75,18 +77,23 @@ export function createWaveformBars({
   minBarHeight = 2
 } = {}) {
   const areaWidth = positiveDimension(width, 'width');
-  const areaHeight = positiveDimension(eight, 'height');
-  const playbackProgress = Math.max(0, Math.min(l, 1, finite(progress, 'progress')));
+  const areaHeight = positiveDimension(height, 'height');
+  const playbackProgress = Math.max(0, Math.min(1, finite(progress, 'progress')));
   const requestedBarWidth = positiveDimension(barWidth, 'barWidth');
   const gap = finite(barGap, 'barGap');
-  if (gap < 0 || gap > MAX_DIMENSION) throw new RangeError('barGap must be between 0 and 1,000,000.');
+  if (gap < 0 || gap > MAX_DIMENSION) {
+    throw new RangeError('barGap must be between 0 and 1,000,000.');
+  }
   const minimumHeight = finite(minBarHeight, 'minBarHeight');
   if (minimumHeight < 0 || minimumHeight > areaHeight) {
     throw new RangeError('minBarHeight must be between zero and the waveform height.');
   }
 
   const slotWidth = requestedBarWidth + gap;
-  const count = Math.min(MAX_OUTPUT_BARS, Math.max(1, Math.floor((areaWidth + gap) / slotWidth)));
+  const count = Math.min(
+    MAX_OUTPUT_BARS,
+    Math.max(1, Math.floor((areaWidth + gap) / slotWidth))
+  );
   const resampled = resampleWaveformPeaks(peaks, count);
   const step = areaWidth / count;
   const actualBarWidth = Math.min(requestedBarWidth, step);
@@ -112,5 +119,5 @@ export function formatAudioTime(seconds) {
   const wholeSeconds = Math.floor(Math.max(0, value));
   const minutes = Math.floor(wholeSeconds / 60);
   const remainder = wholeSeconds % 60;
-  return `${minutes}:${String(remainder).padStart(2, '0')}`;
+  return minutes + ':' + String(remainder).padStart(2, '0');
 }
