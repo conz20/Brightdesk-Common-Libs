@@ -17,11 +17,12 @@
     "./motion-curves": "./src/motion-curves.mjs",
     "./audio-waveform": "./src/audio-waveform.mjs",
     "./aspect-ratio": "./src/aspect-ratio.mjs",
-    "./css-gradient-parser": "./src/css-gradient-parser.mjs"
+    "./css-gradient-parser": "./src/css-gradient-parser.mjs",
+    "./command-history": "./src/command-history.mjs"
   },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
-    "check": "node --check src/json-storage.mjs && node --check src/email-contract.mjs && node --check src/keyboard-shortcuts.mjs && node --check src/audio-playback-controller.mjs && node --check src/shape-geometry.mjs && node --check src/motion-curves.mjs && node --check src/audio-waveform.mjs && node --check src/aspect-ratio.mjs && node --check src/css-gradient-parser.mjs && node --check src/vendor/gradient-parser-1.2.0.mjs && node --check src/index.mjs",
+    "check": "node --check src/json-storage.mjs && node --check src/email-contract.mjs && node --check src/keyboard-shortcuts.mjs && node --check src/audio-playback-controller.mjs && node --check src/shape-geometry.mjs && node --check src/motion-curves.mjs && node --check src/audio-waveform.mjs && node --check src/aspect-ratio.mjs && node --check src/css-gradient-parser.mjs && node --check src/vendor/gradient-parser-1.2.0.mjs && node --check src/command-history.mjs && node --check src/index.mjs",
     "test": "node --test"
   }
 }
