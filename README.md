@@ -1,5 +1,8 @@
 # Brightdesk Common Libraries
 
+> **Portfolio contract:** This repository follows the [Brightdesk Portfolio Charter](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) alongside its repository-specific requirements.
+
+
 Small, language-native shared libraries and contracts for Brightdesk products.
 
 > **Status:** The first JavaScript JSON/storage utility is implemented with nine passing tests. Its browser-compatible entry is now used by nine Brightdesk products through pinned, checked-in local copies. This repository remains private and unpublished.
