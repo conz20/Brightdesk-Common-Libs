@@ -20,6 +20,8 @@ The pinned upstream v1.2.0 parser supports:
 - `conic-gradient()`
 - `repeating-conic-gradient()`
 
+Colour-stop positions may be lengths, percentages or (through a marked Brightdesk patch to the vendored file) angles such as `0deg`, `0.25turn` or `3.14rad`, which conic gradients use. Angle stops appear in the AST as `{ type: 'angular', value, unit }`.
+
 The returned AST contains gradient orientation and colour-stop data (including positions and supported colour syntax). The parser does not render gradients, pick colours, provide palettes, or apply CSS to a document.
 
 ## Example

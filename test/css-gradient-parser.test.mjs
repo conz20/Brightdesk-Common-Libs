@@ -34,6 +34,17 @@ test('parses conic gradients with angle and color stops', () => {
   assert.equal(gradient.colorStops.length, 2);
 });
 
+test('accepts angle colour-stop positions in conic gradients and round-trips them', () => {
+  const [gradient] = parseCssGradient('conic-gradient(red 0deg 90deg, blue 0.25turn, green 3.14rad)');
+  assert.equal(gradient.colorStops.length, 3);
+  assert.deepEqual(gradient.colorStops[0].length, { type: 'angular', value: '0', unit: 'deg' });
+  assert.deepEqual(gradient.colorStops[0].length2, { type: 'angular', value: '90', unit: 'deg' });
+  assert.equal(gradient.colorStops[1].length.unit, 'turn');
+  assert.equal(gradient.colorStops[2].length.unit, 'rad');
+  const parsed = parseCssGradient('repeating-conic-gradient(from 0deg, black 0deg 10deg, white 10deg 20deg)');
+  assert.deepEqual(parseCssGradient(stringifyCssGradient(parsed)), parsed);
+});
+
 test('parses repeating gradients and multiple gradient layers', () => {
   const gradients = parseCssGradient(
     'repeating-linear-gradient(45deg, red 0px, blue 10px), radial-gradient(circle, white, black)'
