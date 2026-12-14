@@ -77,3 +77,11 @@ Brightdesk Common Libraries uses Node.js **26.14.0 LTS** for local development a
 ## Email contract boundary
 
 The email contract is a pure shared schema and validation layer. Products must use it from a trusted local process and vendor the reviewed source at a pinned commit. It is not a browser mail client and must not be added to the renderer's browser-global bundle. Provider OAuth, OS credential-vault access, network submission, attachment-file access and user-confirmation binding remain separate, security-reviewed implementation work. See `docs/EMAIL_DELIVERY_CONTRACT.md`.
+
+
+## Audio level and display mappings
+
+- `src/audio-levels.mjs` provides pure dB/linear-gain conversion, a configurable volume-slider curve and logarithmic waveform-bar height mapping.
+- [Audio level API](docs/AUDIO_LEVELS_API.md) defines the units, defaults, configurable ranges and mute boundary.
+- `test/audio-levels.test.mjs` covers dB/gain values, slider round-trips, waveform display levels and invalid inputs.
+- The helper does not own audio playback, device access, peak/RMS analysis or mute state.

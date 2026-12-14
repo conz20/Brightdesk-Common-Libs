@@ -107,3 +107,16 @@ The adaptation keeps the generic Euclidean greatest-common-divisor reduction whi
 - Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
 
 The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
+
+
+## Audio dB/linear-gain and display-curve mappings
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Source files:
+  - `frontend/libs/components/video-editor/src/lib/timeline/audio-display.ts` (blob `3db8e085c08da819680a1e2e9f5d53510b16157b`).
+  - `frontend/libs/components/video-editor/src/lib/timeline/audio-constants.ts` (blob `44592df461f300ef4ea83eed77f0b25fe1cc19b5`).
+- Brightdesk adaptation: `src/audio-levels.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The Brightdesk module adapts only the decibel-to-linear-gain, curved volume-slider and logarithmic waveform-height calculations. The dB range and curve exponents are configurable, and inputs are validated. It does not import video-editor timeline types, playback/automation state, media-time dependencies or any UI. Product audio engines continue to own playback, mute state and sample measurement.
