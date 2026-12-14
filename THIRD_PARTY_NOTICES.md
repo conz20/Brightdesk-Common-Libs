@@ -106,4 +106,4 @@ The adaptation keeps the generic Euclidean greatest-common-divisor reduction whi
 - Brightdesk vendored source: `src/vendor/gradient-parser-1.2.0.mjs`.
 - Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
 
-The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
+The upstream ESM parser/stringifier is vendored under its original MIT licence with one marked local patch: colour-stop positions also accept angle values (`deg`, `rad`, `grad`, `turn`) so conic gradients such as `conic-gradient(red 0deg, blue 360deg)` parse. Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.

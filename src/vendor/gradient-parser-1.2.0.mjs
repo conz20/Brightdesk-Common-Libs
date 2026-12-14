@@ -593,9 +593,11 @@ GradientParser.parse = (function() {
       error('Expected color definition');
     }
 
-    color.length = matchDistance();
+    // Brightdesk local patch: conic colour-stop positions are angles
+    // (for example "red 0deg 90deg"); upstream v1.2.0 accepted lengths only.
+    color.length = matchDistance() || matchAngle();
     if (color.length) {
-      color.length2 = matchDistance();
+      color.length2 = matchDistance() || matchAngle();
     }
     return color;
   }
