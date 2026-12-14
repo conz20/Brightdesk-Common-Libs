@@ -77,3 +77,10 @@ Brightdesk Common Libraries uses Node.js **26.14.0 LTS** for local development a
 ## Email contract boundary
 
 The email contract is a pure shared schema and validation layer. Products must use it from a trusted local process and vendor the reviewed source at a pinned commit. It is not a browser mail client and must not be added to the renderer's browser-global bundle. Provider OAuth, OS credential-vault access, network submission, attachment-file access and user-confirmation binding remain separate, security-reviewed implementation work. See `docs/EMAIL_DELIVERY_CONTRACT.md`.
+
+
+## Colour conversion helpers
+
+- `src/color-conversion.mjs` provides pure hex/RGB/HSV conversion helpers with strict range checks and immutable return values.
+- [Colour conversion API](docs/COLOR_CONVERSION_API.md) documents accepted formats, units and the boundary between conversion and product-owned colour controls.
+- `test/color-conversion.test.mjs` covers hue sectors, grayscale, shorthand hex, round trips, invalid inputs and immutable results.

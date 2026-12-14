@@ -107,3 +107,14 @@ The adaptation keeps the generic Euclidean greatest-common-divisor reduction whi
 - Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
 
 The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
+
+
+## RGB-to-HSV colour conversion helper
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Source file: `frontend/libs/components/pagedraw/src/lib/components/ui/SideToolbar.tsx` (blob `211a90e98e7d9136238f0465ceaa14a614f2a4cb`), inline RGB-to-HSV calculation used to initialise a colour picker.
+- Brightdesk adaptation: `src/color-conversion.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The Brightdesk version generalises the RGB-to-HSV calculation into framework-neutral hex/RGB/HSV conversions and adds strict input validation, shorthand hex support, reverse conversion, immutable return values and focused tests. It does not include the upstream React colour-picker UI, its paint/shape tools, product theme, palette, iconography or dependencies.
