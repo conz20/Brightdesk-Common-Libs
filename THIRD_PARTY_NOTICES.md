@@ -107,3 +107,14 @@ The adaptation keeps the generic Euclidean greatest-common-divisor reduction whi
 - Full upstream MIT text: `licenses/gradient-parser-MIT.txt`.
 
 The upstream ESM parser/stringifier is vendored unchanged under its original MIT licence; Brightdesk adds a small input-bounded wrapper and product-facing export names. This transfer does not include ArtCraft's gradient palette presets, theme values, rendering canvas, or editor controls.
+
+
+## Selection rectangle geometry
+
+- Upstream source release: `storytold/artcraft`, tag `artcraft-v0.41.1`.
+- Immutable source commit: `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Source file: `frontend/libs/components/video-editor/src/lib/timeline/components/selection-hit-testing.ts` (blob `1d068291ab8d236509450d0261c6caa33f2b8edb`).
+- Brightdesk adaptation: `src/selection-geometry.mjs`.
+- Licence option selected: MIT. The complete upstream MIT notice is retained in `licenses/UPSTREAM-CODE-MIT.txt`.
+
+The adaptation keeps only drag-rectangle normalization and inclusive axis-aligned rectangle intersection. It removes DOM measurement, scroll offset handling, track height/time-to-pixel mapping, timeline element models and application selection state. Consumers must translate their own pointers and objects into a shared coordinate space. No ArtCraft timeline, product UI, logos or brand assets are included.
