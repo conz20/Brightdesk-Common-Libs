@@ -1,5 +1,13 @@
 export { cloneJsonValue, readJsonValue, writeJsonValue } from './json-storage.mjs';
 export {
+  LOCAL_COORDINATION_CONTRACT_VERSION,
+  LOCAL_COORDINATION_APP_IDS,
+  LOCAL_COORDINATION_EVENT_LIMITS,
+  LOCAL_COORDINATION_STORE_METHODS,
+  validateLocalCoordinationEvent,
+  assertLocalCoordinationStore
+} from './local-coordination-contract.mjs';
+export {
   EMAIL_AUTH_METHODS,
   EMAIL_CONTRACT_LIMITS,
   EMAIL_CONTRACT_VERSION,

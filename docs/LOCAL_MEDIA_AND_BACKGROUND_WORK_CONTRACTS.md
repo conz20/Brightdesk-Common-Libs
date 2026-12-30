@@ -1,6 +1,6 @@
 # Local media and background work contracts
 
-> **Status:** Proposed API contract. No runtime export is added by this document alone.
+> **Status:** Proposed API contract. The shared event-envelope validator is implemented in `src/local-coordination-contract.mjs`; the durable SQLite adapter and product integrations are separate implementation work.
 
 Common Libraries owns small, framework-neutral contracts. It must not depend on Electron, browser globals, a product repository, a package registry at runtime, network APIs or Brightdesk-AI.
 
@@ -20,6 +20,21 @@ Required metadata:
 - a sanitised error code for failed work.
 
 Do not put document text, form answers, prompts, credentials, cookies, API keys or absolute file paths into shared event payloads. Product-specific payloads remain inside product-owned local storage.
+
+## Cross-product local coordination
+
+The coordination event contract lets the ten products exchange small, versioned signals without sharing ownership of each other's documents or records. The canonical internal app IDs are `pages`, `sheets`, `slides`, `notes`, `database`, `forms`, `lists`, `planner`, `todo` and `loop`.
+
+A product event contains a version, opaque event and entity IDs, source app, machine-readable event/entity types, a UTC timestamp and a flat metadata-only payload. The validator rejects unknown fields, nested payloads, unsafe identifiers, invalid values and events larger than 16 KiB. It does not accept document text, form answers, prompts, credentials, absolute paths or arbitrary customer content.
+
+The local storage adapter contract is deliberately small:
+
+- `publishEvent(event)` validates and durably appends one event, returning its local sequence number.
+- `readPendingEvents(consumerApp)` returns bounded, not-yet-acknowledged events for that consumer.
+- `acknowledgeEvents(consumerApp, throughSequence)` advances that consumer's durable cursor.
+- `close()` releases the local database connection.
+
+The SQLite implementation belongs in Brightdesk Engine; the products call it through their trusted main-process adapters. The shared database is local to the device. Use transactions and a concurrency-safe journal mode; keep document bytes, form answers, task bodies and product-specific records in each product's own storage. An event is a coordination signal, not telemetry, cloud sync or a substitute for a Planner or To Do task. The common validator and adapter-shape check do not themselves provide SQLite persistence.
 
 ## State rules
 
