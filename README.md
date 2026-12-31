@@ -29,7 +29,7 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `src/index.mjs` exports the public module surface.
 - `docs/JSON_STORAGE_API.md` defines the version 0.1 API and error behavior.
 - `docs/CONSUMER_EVIDENCE.md` records verified adoption in Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace, including the exact source revision and local vendor model.
-- `test/json-storage.test.mjs` contains nine contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
+- `test/json-storage.test.mjs` contains 12 contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, duplicate top-level/nested/escaped JSON keys, ordinary string values, validation fallback, write round-trips and storage failure propagation. The shared reader rejects ambiguous duplicate-key JSON rather than silently choosing a value.
 - `test/email-contract.test.mjs` contains 23 focused contract tests covering safe sender metadata, provider capability limits, typed authentication declarations, address validation, C0/C1 header controls, recipient duplication, metadata-only attachments, explicit confirmation, bounded batch IDs, credential-field rejection and delivery-state normalisation.
 - `docs/EMAIL_DELIVERY_CONTRACT.md` documents the provider-neutral boundary and the trusted-runtime responsibilities.
 - `.github/workflows/quality.yml` checks the contract using Node.js 26.14.0 and pinned third-party actions.
