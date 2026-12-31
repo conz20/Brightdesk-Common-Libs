@@ -32,7 +32,7 @@ Small, language-native shared libraries and contracts for Brightdesk products.
 - `test/json-storage.test.mjs` contains nine contract tests covering cloning, unsupported values, primary/legacy keys, detached fallback data, malformed JSON, validation fallback, write round-trips and storage failure propagation.
 - `test/email-contract.test.mjs` contains 23 focused contract tests covering safe sender metadata, provider capability limits, typed authentication declarations, address validation, C0/C1 header controls, recipient duplication, metadata-only attachments, explicit confirmation, bounded batch IDs, credential-field rejection and delivery-state normalisation.
 - `docs/EMAIL_DELIVERY_CONTRACT.md` documents the provider-neutral boundary and the trusted-runtime responsibilities.
-- `.github/workflows/quality.yml` checks the contract using Node.js 26.14.0 and pinned third-party actions.
+- `.github/workflows/quality.yml` checks the contract using Node.js 26.15.1 and pinned third-party actions.
 
 ## Commands
 
@@ -61,7 +61,7 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 
 ## Compatibility policy
 
-- Node.js tooling targets 26.14.0.
+- Node.js tooling targets 26.15.1.
 - Public function names, arguments, return values and error semantics are documented in `docs/JSON_STORAGE_API.md`.
 - Any breaking API change requires a major version increment and migration notes.
 - Add a focused contract test before changing behavior.
@@ -71,7 +71,7 @@ This is source-level and test-backed adoption through local vendoring, not a pub
 
 ## Development toolchain
 
-Brightdesk Common Libraries uses Node.js **26.14.0 LTS** for local development and automated contract checks. Its version is pinned in the package manifest, lockfile, runtime checker and GitHub-hosted quality workflow.
+Brightdesk Common Libraries uses Node.js **26.15.1 LTS** for local development and automated contract checks. Its version is pinned in the package manifest, lockfile, runtime checker and GitHub-hosted quality workflow.
 
 
 ## Email contract boundary
