@@ -57,6 +57,26 @@ test('readJsonValue rejects corrupt JSON rather than silently overwriting it', (
   assert.throws(() => readJsonValue(storage, 'current'), /invalid JSON stored under key current/i);
 });
 
+test('readJsonValue rejects duplicate top-level and nested JSON object keys', () => {
+  const topLevel = createStorage({ current: '{"title":"first","title":"second"}' });
+  assert.throws(() => readJsonValue(topLevel, 'current'), /duplicate object keys/i);
+
+  const nested = createStorage({ current: '{"document":{"id":1,"id":2}}' });
+  assert.throws(() => readJsonValue(nested, 'current'), /duplicate object keys/i);
+});
+
+test('readJsonValue rejects escaped-equivalent duplicate JSON keys', () => {
+  const escapedKey = String.fromCharCode(92) + 'u0069d';
+  const storage = createStorage({ current: '{"id":"first","' + escapedKey + '":"second"}' });
+  assert.throws(() => readJsonValue(storage, 'current'), /duplicate object keys/i);
+});
+
+test('readJsonValue allows key-like text inside ordinary JSON string values', () => {
+  const value = { description: 'This string contains "id":"other" and { braces }.', id: 'actual' };
+  const storage = createStorage({ current: JSON.stringify(value) });
+  assert.deepEqual(readJsonValue(storage, 'current'), value);
+});
+
 test('readJsonValue can apply a caller-provided data contract', () => {
   const storage = createStorage({ current: JSON.stringify({ title: 7 }) });
   const result = readJsonValue(storage, 'current', {

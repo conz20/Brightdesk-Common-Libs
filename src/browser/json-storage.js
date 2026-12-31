@@ -10,6 +10,106 @@
   function requireKey(key) {
     if (typeof key !== 'string' || key.trim().length === 0) throw new TypeError('A non-empty storage key is required.');
   }
+  function rejectDuplicateJsonKeys(source) {
+    let index = 0;
+
+    function skipWhitespace() {
+      while (index < source.length) {
+        const code = source.charCodeAt(index);
+        if (code === 9 || code === 10 || code === 13 || code === 32) index += 1;
+        else break;
+      }
+    }
+
+    function parseString() {
+      const start = index;
+      index += 1;
+      while (index < source.length) {
+        const code = source.charCodeAt(index);
+        if (code === 92) {
+          index += 2;
+          continue;
+        }
+        index += 1;
+        if (code === 34) return JSON.parse(source.slice(start, index));
+      }
+      return null;
+    }
+
+    function parseValue() {
+      skipWhitespace();
+      const code = source.charCodeAt(index);
+      if (code === 123) return parseObject();
+      if (code === 91) return parseArray();
+      if (code === 34) {
+        parseString();
+        return;
+      }
+      while (index < source.length) {
+        const current = source.charCodeAt(index);
+        if (current === 44 || current === 125 || current === 93 ||
+            current === 9 || current === 10 || current === 13 || current === 32) break;
+        index += 1;
+      }
+    }
+
+    function parseObject() {
+      index += 1;
+      skipWhitespace();
+      const keys = new Set();
+      if (source.charCodeAt(index) === 125) {
+        index += 1;
+        return;
+      }
+      while (index < source.length) {
+        skipWhitespace();
+        if (source.charCodeAt(index) !== 34) return;
+        const key = parseString();
+        if (key === null) return;
+        if (keys.has(key)) throw new SyntaxError('Stored JSON contains duplicate object keys.');
+        keys.add(key);
+        skipWhitespace();
+        if (source.charCodeAt(index) !== 58) return;
+        index += 1;
+        parseValue();
+        skipWhitespace();
+        if (source.charCodeAt(index) === 44) {
+          index += 1;
+          continue;
+        }
+        if (source.charCodeAt(index) === 125) {
+          index += 1;
+          return;
+        }
+        return;
+      }
+    }
+
+    function parseArray() {
+      index += 1;
+      skipWhitespace();
+      if (source.charCodeAt(index) === 93) {
+        index += 1;
+        return;
+      }
+      while (index < source.length) {
+        parseValue(depth);
+        skipWhitespace();
+        if (source.charCodeAt(index) === 44) {
+          index += 1;
+          continue;
+        }
+        if (source.charCodeAt(index) === 93) {
+          index += 1;
+          return;
+        }
+        return;
+      }
+    }
+
+    parseValue();
+  }
+
   function cloneJsonValue(value) {
     let serialized;
     try { serialized = JSON.stringify(value); }
@@ -39,8 +139,12 @@
     }
     if (selectedKey === null) return cloneJsonValue(fallbackValue);
     let parsed;
-    try { parsed = JSON.parse(rawValue); }
-    catch (error) { throw new SyntaxError('Invalid JSON stored under key ' + selectedKey + ': ' + error.message, { cause: error }); }
+    try {
+      rejectDuplicateJsonKeys(rawValue);
+      parsed = JSON.parse(rawValue);
+    } catch (error) {
+      throw new SyntaxError('Invalid JSON stored under key ' + selectedKey + ': ' + error.message, { cause: error });
+    }
     if (validate && !validate(parsed)) return cloneJsonValue(fallbackValue);
     return parsed;
   }
