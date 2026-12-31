@@ -36,12 +36,11 @@
       return null;
     }
 
-    function parseValue(depth) {
-      if (depth > 128) throw new SyntaxError('Stored JSON exceeds the maximum nesting depth.');
+    function parseValue() {
       skipWhitespace();
       const code = source.charCodeAt(index);
-      if (code === 123) return parseObject(depth + 1);
-      if (code === 91) return parseArray(depth + 1);
+      if (code === 123) return parseObject();
+      if (code === 91) return parseArray();
       if (code === 34) {
         parseString();
         return;
@@ -54,7 +53,7 @@
       }
     }
 
-    function parseObject(depth) {
+    function parseObject() {
       index += 1;
       skipWhitespace();
       const keys = new Set();
@@ -72,7 +71,7 @@
         skipWhitespace();
         if (source.charCodeAt(index) !== 58) return;
         index += 1;
-        parseValue(depth);
+        parseValue();
         skipWhitespace();
         if (source.charCodeAt(index) === 44) {
           index += 1;
@@ -86,7 +85,7 @@
       }
     }
 
-    function parseArray(depth) {
+    function parseArray() {
       index += 1;
       skipWhitespace();
       if (source.charCodeAt(index) === 93) {
@@ -108,7 +107,7 @@
       }
     }
 
-    parseValue(0);
+    parseValue();
   }
 
   function cloneJsonValue(value) {
