@@ -15,7 +15,7 @@ Reads a JSON value from a storage adapter.
 - options.fallbackKeys are checked in order when the primary value is absent or empty.
 - options.fallbackValue is deep-cloned and returned when no key has data.
 - options.validate, when supplied, must be a function. A false result returns the cloned fallback value.
-- Malformed JSON raises a SyntaxError. The helper does not silently replace corrupt data.
+- Malformed JSON and objects containing duplicate keys (including escaped-equivalent names) raise a SyntaxError. The helper does not silently choose one conflicting value or replace corrupt data.
 - Storage exceptions are allowed to propagate so the product can present its own status message.
 
 ## writeJsonValue(storage, key, value)
